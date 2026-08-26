@@ -1,0 +1,172 @@
+/* ==================================================
+   LEVEL COMPLETE POPUP (Retro game style)
+   Toggle visibility by adding/removing `.is-visible`
+   ================================================== */
+
+.level-complete-overlay {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.72);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease-in-out;
+    z-index: 2000;
+}
+
+.level-complete-overlay.is-visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.level-complete-popup {
+    position: relative;
+    width: min(92vw, 720px);
+    border-radius: 0;
+    padding: 28px 26px 24px;
+    text-align: center;
+    background: #dd4c00;
+    border: 4px solid #000000;
+    box-shadow:
+      8px 8px 0 #000000,
+      inset 0 0 0 4px #f5a067;
+    image-rendering: pixelated;
+    animation: popupIntro 260ms steps(4, end);
+}
+
+/* Decorative corner dots for a cartridge-era look */
+.popup-border-layer,
+.popup-glow-ring {
+    position: absolute;
+    pointer-events: none;
+}
+
+.popup-border-layer {
+    inset: 8px;
+    border: 3px solid #000000;
+}
+
+.popup-glow-ring {
+    inset: 0;
+    background:
+      radial-gradient(circle, #ffd5c7 0 35%, transparent 37%) left 10px top 10px/10px 10px no-repeat,
+      radial-gradient(circle, #ffd5c7 0 35%, transparent 37%) right 10px top 10px/10px 10px no-repeat,
+      radial-gradient(circle, #ffd5c7 0 35%, transparent 37%) left 10px bottom 10px/10px 10px no-repeat,
+      radial-gradient(circle, #ffd5c7 0 35%, transparent 37%) right 10px bottom 10px/10px 10px no-repeat;
+}
+
+/* Remove modern floating glow effects for pixel style */
+.level-complete-popup::before,
+.level-complete-popup::after {
+    content: none;
+}
+
+.popup-kicker {
+    margin-bottom: 12px;
+    font-family: "Courier New", monospace;
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: #ffe2d5;
+    text-shadow: 3px 3px 0 #000000;
+}
+
+.popup-title {
+    margin: 0;
+    font-family: "Courier New", monospace;
+    font-size: clamp(2.05rem, 7vw, 5rem);
+    line-height: 1;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: #ffc8c8;
+    text-shadow: 7px 7px 0 #000000;
+}
+
+.popup-subtitle {
+    margin: 16px auto 0;
+    max-width: 42ch;
+    font-family: "Courier New", monospace;
+    font-size: clamp(0.85rem, 2.2vw, 1.1rem);
+    line-height: 1.45;
+    color: #ffe9df;
+    text-shadow: 2px 2px 0 #000000;
+}
+
+.popup-actions {
+    margin-top: 22px;
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.game-btn {
+    min-width: 190px;
+    border: 3px solid #000000;
+    border-radius: 0;
+    padding: 12px 18px;
+    font-family: "Courier New", monospace;
+    font-size: 1.05rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: transform 0.1s steps(2, end), filter 0.1s linear;
+    image-rendering: pixelated;
+}
+
+.game-btn-next {
+    color: #fff6ed;
+    background: #ff9237;
+    box-shadow: 0 6px 0 #8f3a11;
+}
+
+.game-btn-restart {
+    color: #fff2f2;
+    background: #cf584f;
+    box-shadow: 0 6px 0 #662424;
+}
+
+.game-btn:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.08);
+}
+
+.game-btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 #000000;
+}
+
+/* Fast game-like popup pop-in */
+@keyframes popupIntro {
+    0% {
+      transform: translateY(18px) scale(0.88);
+    }
+    100% {
+      transform: translateY(0) scale(1);
+    }
+}
+
+@media (max-width: 480px) {
+    .level-complete-popup {
+      width: 94vw;
+      padding: 20px 12px 16px;
+      box-shadow:
+        5px 5px 0 #000000,
+        inset 0 0 0 3px #f5a067;
+    }
+
+    .popup-title {
+      text-shadow: 4px 4px 0 #000000;
+    }
+
+    .game-btn {
+      min-width: 48%;
+      font-size: 0.9rem;
+      padding: 10px 10px;
+    }
+}

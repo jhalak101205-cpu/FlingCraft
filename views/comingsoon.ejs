@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coming Soon - Arcade Edition</title>
+    <link rel="stylesheet" href="/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body class="home-scene">
+
+    <!-- Coming Soon Panel -->
+    <main class="menu-container coming-soon-panel">
+        <header class="menu-header">
+            <h1 class="arcade-title small">LEVEL 3</h1>
+            <h2 class="arcade-subtitle highlight">UNDER CONSTRUCTION</h2>
+        </header>
+
+        <div class="coming-soon-content">
+            <!-- Retro Loading Animation -->
+             <div class="pixel-loader">
+                <div class="pixel-block"></div>
+                <div class="pixel-block delay-1"></div>
+                <div class="pixel-block delay-2"></div>
+             </div>
+
+            <p class="coming-soon-message">The birds are busy building new strongholds. More levels will drop soon!</p>
+            
+            <!-- Countdown Display -->
+            <div class="countdown-container">
+                REDIRECTING TO LEVELS IN <span id="counter">5</span>...
+            </div>
+
+            <div style="margin-top: 20px;">
+                <a href="/levels" class="menu-btn play-btn" style="padding: 12px 20px; font-size: 0.9rem; text-decoration: none;">BACK TO LEVELS</a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Redirect Logic -->
+    <script>
+        let seconds = 5;
+        const display = document.getElementById("counter");
+
+        const countdown = setInterval(() => {
+            seconds--;
+            if (display) display.textContent = seconds;
+            if (seconds <= 0) {
+                clearInterval(countdown);
+                window.location.href = "/levels";
+            }
+        }, 1000);
+    </script>
+</body>
+</html>

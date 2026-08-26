@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Angry Birds - Select Level</title>
+    <link rel="stylesheet" href="/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Courier+Prime:wght@400;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body class="home-scene">
+
+    <main class="menu-container levels-panel">
+        <!-- Corner Rivets for authentic arcade feel -->
+        <div class="corner-nail top-left"></div>
+        <div class="corner-nail top-right"></div>
+        <div class="corner-nail bottom-left"></div>
+        <div class="corner-nail bottom-right"></div>
+
+        <!-- Header -->
+        <header class="menu-header">
+            <h1 class="arcade-title smaller">SELECT LEVEL</h1>
+            <p class="arcade-subtitle">PLAYER: <span style="color: #ffeb3b;"><%= (user && (user.name || user.username)) ? (user.name || user.username) : 'HERO' %></span></p>
+        </header>
+
+        <!-- Progress Tracker Bar -->
+        <% 
+            const totalStarsEarned = levels.reduce((acc, lvl) => acc + (lvl.stars || 0), 0);
+            const maxStars = totalLevels * 3;
+            const progressPercent = Math.min(100, Math.round((levelsDone / totalLevels) * 100));
+        %>
+        <div class="level-progress-tracker">
+            <div class="level-progress-stats">
+                <span>CLEARED: <%= levelsDone %> / <%= totalLevels %></span>
+                <span class="star-count">★ <%= totalStarsEarned %> / <%= maxStars %></span>
+            </div>
+            <div class="level-progress-bar-track">
+                <div class="level-progress-bar-fill" style="width: <%= progressPercent %>%;"></div>
+            </div>
+        </div>
+
+        <!-- Levels Grid (Image 2 style with Image 1 Palette) -->
+        <div class="levels-grid">
+            <% levels.forEach(level => { %>
+                <% if (level.isUnlocked) { %>
+                    <!-- UNLOCKED / COMPLETED LEVEL -->
+                    <a href="<%= level.url %>" class="level-card <%= level.isCompleted ? 'completed' : 'unlocked' %> <%= level.isCurrent ? 'current' : '' %>" title="Level <%= level.levelNumber %>">
+                        <% if (level.isCurrent) { %>
+                            <span class="current-badge">NEXT</span>
+                        <% } %>
+                        <span class="level-num"><%= level.levelNumber %></span>
+                        
+                        <!-- 3 Stars Rating -->
+                        <div class="level-stars-container">
+                            <span class="star-icon <%= (level.stars >= 1) ? 'filled' : 'empty' %>">★</span>
+                            <span class="star-icon <%= (level.stars >= 2) ? 'filled' : 'empty' %>">★</span>
+                            <span class="star-icon <%= (level.stars >= 3) ? 'filled' : 'empty' %>">★</span>
+                        </div>
+                    </a>
+                <% } else { %>
+                    <!-- LOCKED LEVEL -->
+                    <div class="level-card locked" title="Complete Level <%= level.levelNumber - 1 %> to Unlock">
+                        <span class="level-lock-icon">🔒</span>
+                        <div class="level-stars-container">
+                            <span class="star-icon empty">★</span>
+                            <span class="star-icon empty">★</span>
+                            <span class="star-icon empty">★</span>
+                        </div>
+                    </div>
+                <% } %>
+            <% }); %>
+        </div>
+
+        <!-- Actions Footer -->
+        <div class="levels-bottom-actions" style="display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%;">
+            <a href="/builder" class="menu-btn play-btn" style="width: 100%; max-width: 320px; padding: 14px 20px; font-size: 1.05rem; text-decoration: none; background: #e67e22; border-color: #000;">🛠️ CREATE YOUR LEVEL</a>
+            <a href="/logout" class="menu-btn logout-btn" style="max-width: 180px; padding: 10px 16px; font-size: 0.85rem; text-decoration: none;">LOGOUT</a>
+        </div>
+    </main>
+
+    <!-- Client-side Audio / Interaction -->
+    <script type="module">
+        import { initSoundSystem } from "/logic/sound.js";
+        initSoundSystem();
+
+        // Sound on hover for unlocked cards
+        document.querySelectorAll('.level-card.unlocked, .level-card.completed').forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                // Subtle feedback if sound is loaded
+            });
+        });
+    </script>
+</body>
+
+</html>

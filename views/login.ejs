@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auth - Arcade Edition</title>
+    <link rel="stylesheet" href="/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Courier+Prime:wght@400;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body class="home-scene">
+
+    <!-- Auth Centered Panel (Compacted for better visibility) -->
+    <main class="menu-container auth-panel compact">
+        <header class="menu-header">
+            <h1 class="arcade-title smaller" id="authTitle">LOGIN</h1>
+            <p class="arcade-subtitle" id="authSubtitle">Enter credentials</p>
+        </header>
+
+        <!-- Flash Messages -->
+        <% if(success_msg && success_msg.length > 0) { %>
+            <div class="alert alert-success"><%= success_msg %></div>
+        <% } %>
+        <% if(error_msg && error_msg.length > 0) { %>
+            <div class="alert alert-error"><%= error_msg %></div>
+        <% } %>
+
+        <!-- The form now properly sends data to the Backend -->
+        <form class="auth-form" id="authForm" action="/login" method="POST">
+
+            <div class="input-group" id="usernameGroup">
+                <label id="usernameLabel">USERNAME OR EMAIL</label>
+                <input type="text" name="username" id="username" placeholder="HeroBird or bird@nest.com" required autocomplete="username">
+            </div>
+
+            <div class="input-group" id="emailGroup" style="display: none;">
+                <label>EMAIL</label>
+                <input type="email" name="email" id="email" placeholder="bird@nest.com" autocomplete="email">
+            </div>
+
+            <div class="input-group">
+                <label>PASSWORD</label>
+                <input type="password" name="password" id="password" placeholder="••••••••" required autocomplete="current-password">
+            </div>
+
+            <div class="menu-actions">
+                <!-- Main Submit Button -->
+                <button type="submit" class="menu-btn play-btn" id="submitBtn">CONTINUE</button>
+
+                <!-- Google Login: Triggers Passport.js Google Strategy -->
+                <a href="/auth/google" class="google-btn">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/5/53/Google_%22G%22_Logo.svg" alt="G">
+                    SIGN IN WITH GOOGLE
+                </a>
+
+                <p class="toggle-text">
+                    <span id="toggleMsg">Need account?</span>
+                    <button type="button" id="toggleBtn" class="link-btn">REGISTER</button>
+                </p>
+            </div>
+        </form>
+    </main>
+
+    <script type="module">
+        import { validateForm } from "/logic/auth.js";
+
+        const form = document.getElementById("authForm");
+        const title = document.getElementById("authTitle");
+        const subtitle = document.getElementById("authSubtitle");
+        const submitBtn = document.getElementById("submitBtn");
+        const toggleBtn = document.getElementById("toggleBtn");
+        const toggleMsg = document.getElementById("toggleMsg");
+        const usernameLabel = document.getElementById("usernameLabel");
+        const usernameInput = document.getElementById("username");
+        const emailGroup = document.getElementById("emailGroup");
+        const emailInput = document.getElementById("email");
+        const passwordInput = document.getElementById("password");
+
+        let isLoginMode = true;
+
+        // Toggle between Login and Register
+        toggleBtn.addEventListener("click", () => {
+            isLoginMode = !isLoginMode;
+            if (isLoginMode) {
+                title.textContent = "LOGIN";
+                subtitle.textContent = "Enter credentials";
+                submitBtn.textContent = "CONTINUE";
+                toggleMsg.textContent = "Need account?";
+                toggleBtn.textContent = "REGISTER";
+                usernameLabel.textContent = "USERNAME OR EMAIL";
+                usernameInput.placeholder = "HeroBird or bird@nest.com";
+                emailGroup.style.display = "none";
+                emailInput.required = false;
+                passwordInput.autocomplete = "current-password";
+                form.action = "/login";
+            } else {
+                title.textContent = "REGISTER";
+                subtitle.textContent = "Create your player profile";
+                submitBtn.textContent = "SIGN UP";
+                toggleMsg.textContent = "Have account?";
+                toggleBtn.textContent = "LOGIN";
+                usernameLabel.textContent = "USERNAME";
+                usernameInput.placeholder = "HeroBird";
+                emailGroup.style.display = "block";
+                emailInput.required = true;
+                passwordInput.autocomplete = "new-password";
+                form.action = "/register";
+            }
+        });
+
+        form.addEventListener("submit", (e) => {
+            const user = usernameInput.value;
+            const email = emailInput.value;
+            const pass = passwordInput.value;
+
+            if (!validateForm(user, email, pass, isLoginMode)) {
+                e.preventDefault();
+            }
+        });
+    </script>
+</body>
+
+</html>

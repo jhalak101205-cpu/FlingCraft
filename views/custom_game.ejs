@@ -1,0 +1,84 @@
+<%- include("header") %>
+
+<!-- GAME HUD (Heads-Up Display) -->
+<nav class="game-hud">
+    <div class="hud-item level-display">
+        <span class="label">MISSION</span>
+        <span class="value level-number">CUSTOM LEVEL</span>
+    </div>
+    
+    <div class="hud-item score-display">
+        <span class="label">SCORE</span>
+        <span class="value score-value">0</span>
+    </div>
+
+    <div class="hud-item player-display">
+        <span class="label">PLAYER</span>
+        <span class="value user-name"><%= (user && (user.name || user.username)) ? (user.name || user.username) : 'HERO' %></span>
+    </div>
+</nav>
+
+<!-- Level Complete Popup -->
+<section class="level-complete-overlay" aria-live="polite">
+  <div class="level-complete-popup">
+    <!-- Corner rivets for retro look -->
+    <div class="corner-nail top-left"></div>
+    <div class="corner-nail top-right"></div>
+    <div class="corner-nail bottom-left"></div>
+    <div class="corner-nail bottom-right"></div>
+
+    <p class="popup-kicker">Victory</p>
+    <h1 class="popup-title">CUSTOM LEVEL CLEARED</h1>
+    <p class="popup-subtitle">
+      Awesome shot! You destroyed your custom stronghold!
+    </p>
+
+    <div class="popup-actions">
+      <a href="/builder" class="game-btn game-btn-next" style="text-decoration: none; text-align: center; display: inline-block;">BUILD AGAIN</a>
+      <button class="game-btn game-btn-restart" type="button">RETRY</button>
+    </div>
+
+    <!-- Final Score Display inside the popup -->
+    <div class="popup-final-score">
+        SCORE: <span class="popup-score-value">0</span>
+    </div>
+  </div>
+</section>
+
+<!-- Back button confirmation popup -->
+<section class="back-confirm-overlay" aria-live="polite">
+  <div class="back-confirm-popup">
+    <div class="corner-nail top-left"></div>
+    <div class="corner-nail top-right"></div>
+    <div class="corner-nail bottom-left"></div>
+    <div class="corner-nail bottom-right"></div>
+
+    <div class="back-confirm-kicker">Navigation</div>
+    <h2 class="back-confirm-title">LEAVE LEVEL?</h2>
+    <p class="back-confirm-message">Return to the level builder or level select?</p>
+
+    <div class="back-confirm-actions">
+      <button class="back-home-btn" type="button" id="backToBuilderBtn">BUILDER</button>
+      <button class="back-cancel-btn" type="button">CANCEL</button>
+    </div>
+  </div>
+</section>
+
+<!-- Data bridge for custom block layout -->
+<script id="custom-blocks-data" type="application/json"><%- JSON.stringify(customBlocks || []) %></script>
+
+<script type="module">
+  import { initBackButtonConfirmation } from "/logic/backPopup.js";
+  initBackButtonConfirmation({ homeUrl: "/levels" });
+
+  const builderBtn = document.getElementById("backToBuilderBtn");
+  if (builderBtn) {
+    builderBtn.addEventListener("click", () => {
+      window.location.href = "/builder";
+    });
+  }
+</script>
+
+<script type="module" src="/custom_game.js"></script>
+
+<%- include("footer") %>

@@ -1,0 +1,91 @@
+<%- include("header") %>
+
+<!-- GAME HUD (Heads-Up Display) -->
+<!-- This bar stays at the top of the screen during gameplay -->
+<nav class="game-hud">
+    <div class="hud-item level-display">
+        <span class="label">LEVEL</span>
+        <span class="value level-number"><%= levelName %></span>
+    </div>
+    
+    <div class="hud-item score-display">
+        <span class="label">SCORE</span>
+        <span class="value score-value">0</span>
+    </div>
+
+    <div class="hud-item player-display">
+        <span class="label">PLAYER</span>
+        <span class="value user-name"><%= (user && (user.name || user.username)) ? (user.name || user.username) : 'HERO' %></span>
+    </div>
+</nav>
+
+
+<!-- Level Complete Popup (Now managed dynamically by /logic/popup.js) -->
+<section class="level-complete-overlay" aria-live="polite">
+  <div class="level-complete-popup">
+    <!-- Corner rivets for that retro look -->
+    <div class="corner-nail top-left"></div>
+    <div class="corner-nail top-right"></div>
+    <div class="corner-nail bottom-left"></div>
+    <div class="corner-nail bottom-right"></div>
+
+    <p class="popup-kicker">Victory</p>
+    <h1 class="popup-title">LEVEL COMPLETE</h1>
+    <p class="popup-subtitle">
+      Perfect shot! Your flock is one step closer to clearing every stronghold.
+    </p>
+
+    <div class="popup-actions">
+      <!-- These buttons are shown/hidden by main.js based on win/lose -->
+      <button class="game-btn game-btn-next" type="button">NEXT LEVEL</button>
+      <button class="game-btn game-btn-restart" type="button">RESTART</button>
+    </div>
+
+    <!-- Final Score Display inside the popup -->
+    <div class="popup-final-score">
+        SCORE: <span class="popup-score-value">0</span>
+    </div>
+  </div>
+</section>
+
+<!--
+  Back button confirmation popup:
+  This is separate from level-complete popup.
+  JS in /public/logic/backPopup.js controls its visibility.
+-->
+<section class="back-confirm-overlay" aria-live="polite">
+  <div class="back-confirm-popup">
+    <div class="corner-nail top-left"></div>
+    <div class="corner-nail top-right"></div>
+    <div class="corner-nail bottom-left"></div>
+    <div class="corner-nail bottom-right"></div>
+
+    <div class="back-confirm-kicker">Navigation</div>
+    <h2 class="back-confirm-title">LEAVE GAME?</h2>
+    <p class="back-confirm-message">Your current progress will be lost. Return to the main menu?</p>
+
+    <div class="back-confirm-actions">
+      <button class="back-home-btn" type="button">HOME PAGE</button>
+      <button class="back-cancel-btn" type="button">CANCEL</button>
+    </div>
+  </div>
+</section>
+
+<!--
+  EJS variable injection:
+  scriptFile comes from app.js routes via res.render("basic", { scriptFile: "..." }).
+
+  Browser behavior:
+  The browser reads this final HTML and loads either:
+  /main.js (Level 1) OR /main2.js (Level 2).
+-->
+<script type="module">
+  // This tiny module bootstraps the back-button confirmation system.
+  // Keeping it here avoids mixing popup logic into Matter.js files.
+  import { initBackButtonConfirmation } from "/logic/backPopup.js";
+  initBackButtonConfirmation({ homeUrl: "/" });
+</script>
+
+<script type="module" src="/<%= scriptFile %>"></script>
+
+<%- include("footer") %>

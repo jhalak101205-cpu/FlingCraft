@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Angry Birds - Create Your Level</title>
+    <link rel="stylesheet" href="/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Courier+Prime:wght@400;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body class="home-scene">
+
+    <main class="menu-container builder-panel">
+        <!-- Corner Rivets for authentic arcade feel -->
+        <div class="corner-nail top-left"></div>
+        <div class="corner-nail top-right"></div>
+        <div class="corner-nail bottom-left"></div>
+        <div class="corner-nail bottom-right"></div>
+
+        <!-- Header -->
+        <header class="menu-header" style="margin-bottom: 10px;">
+            <h1 class="arcade-title smaller">CREATE YOUR LEVEL</h1>
+            <p class="arcade-subtitle">BUILD WITH WOOD & TNT, THEN DEPLOY!</p>
+        </header>
+
+        <!-- Tool Selection Palette -->
+        <div class="builder-palette">
+            <button type="button" class="palette-btn active" data-type="wood_h">
+                <span class="palette-icon-preview" style="width: 28px; height: 10px;"></span>
+                HORIZ PLANK
+            </button>
+            <button type="button" class="palette-btn" data-type="wood_v">
+                <span class="palette-icon-preview" style="width: 10px; height: 26px;"></span>
+                VERT PLANK
+            </button>
+            <button type="button" class="palette-btn" data-type="wood_box">
+                <span class="palette-icon-preview" style="width: 18px; height: 18px;"></span>
+                WOOD BLOCK
+            </button>
+            <button type="button" class="palette-btn tnt-btn" data-type="tnt">
+                <span class="palette-icon-preview tnt">TNT</span>
+                TNT CRATE
+            </button>
+        </div>
+
+        <!-- Info / Stats Bar -->
+        <div class="builder-info-bar">
+            <span>ITEMS: <span id="itemCount">0</span> / 35</span>
+            <span style="color: #ffd59a;">CLICK CANVAS TO PLACE • CLICK ITEM TO REMOVE</span>
+            <button id="snapToggle" class="link-btn" style="color: #ffeb3b; font-size: 0.8rem;">GRID: ON</button>
+        </div>
+
+        <!-- Interactive Building Canvas -->
+        <div class="builder-canvas-container" id="canvasContainer">
+            <svg id="builderSvg" style="width: 100%; height: 100%; position: absolute; inset: 0;"></svg>
+            <div class="builder-ground-visual"></div>
+            <div class="builder-ground-label">GROUND FLOOR LEVEL</div>
+        </div>
+
+        <!-- Bottom Action Controls -->
+        <div class="builder-actions">
+            <button type="button" class="menu-btn" id="clearBtn" style="background: #e74c3c;">🗑️ CLEAR ALL</button>
+            <button type="button" class="menu-btn play-btn" id="deployBtn" style="background: #27ae60;">🚀 DEPLOY & PLAY</button>
+            <a href="/levels" class="menu-btn logout-btn" style="text-decoration: none;">BACK TO LEVELS</a>
+        </div>
+    </main>
+
+    <!-- Builder Interaction Logic -->
+    <script>
+        // Block type dimensions
+        const BLOCK_PRESETS = {
+            wood_h: { width: 120, height: 20, fill: '#b5763f', stroke: '#000', label: '' },
+            wood_v: { width: 20, height: 90, fill: '#b5763f', stroke: '#000', label: '' },
+            wood_box: { width: 40, height: 40, fill: '#8d5524', stroke: '#000', label: '' },
+            tnt: { width: 45, height: 45, fill: '#c0392b', stroke: '#000', label: 'TNT' }
+        };
+
+        let currentType = 'wood_h';
+        let placedBlocks = [];
+        let snapGrid = true;
+        const GRID_SIZE = 20;
+        const MAX_BLOCKS = 35;
+
+        const container = document.getElementById('canvasContainer');
+        const svg = document.getElementById('builderSvg');
+        const itemCount = document.getElementById('itemCount');
+        const snapToggle = document.getElementById('snapToggle');
+        const clearBtn = document.getElementById('clearBtn');
+        const deployBtn = document.getElementById('deployBtn');
+
+        // Palette selector buttons
+        document.querySelectorAll('.palette-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.palette-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentType = btn.dataset.type;
+            });
+        });
+
+        // Snap toggle
+        snapToggle.addEventListener('click', () => {
+            snapGrid = !snapGrid;
+            snapToggle.textContent = `GRID: ${snapGrid ? 'ON' : 'OFF'}`;
+        });
+
+        // Add block on canvas click
+        container.addEventListener('click', (e) => {
+            if (e.target.closest('.placed-item')) return; // handled by delete handler
+            if (placedBlocks.length >= MAX_BLOCKS) {
+                alert('Maximum block limit (35) reached!');
+                return;
+            }
+
+            const rect = container.getBoundingClientRect();
+            let clickX = e.clientX - rect.left;
+            let clickY = e.clientY - rect.top;
+
+            const preset = BLOCK_PRESETS[currentType];
+            const groundY = rect.height - 40; // ground starts at height - 40
+
+            // Prevent placing below ground
+            if (clickY + preset.height / 2 > groundY) {
+                clickY = groundY - preset.height / 2;
+            }
+
+            // Snap to grid
+            if (snapGrid) {
+                clickX = Math.round(clickX / GRID_SIZE) * GRID_SIZE;
+                clickY = Math.round(clickY / (GRID_SIZE / 2)) * (GRID_SIZE / 2);
+                if (clickY + preset.height / 2 > groundY) {
+                    clickY = groundY - preset.height / 2;
+                }
+            }
+
+            const newBlock = {
+                id: 'blk_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
+                type: currentType,
+                x: clickX,
+                y: clickY,
+                width: preset.width,
+                height: preset.height,
+                // Normalized relative coordinates for Matter.js runtime
+                relX: clickX / rect.width,
+                relY: (groundY - clickY) / (rect.height - 40)
+            };
+
+            placedBlocks.push(newBlock);
+            renderBlocks();
+        });
+
+        // Render all blocks as SVG elements
+        function renderBlocks() {
+            svg.innerHTML = '';
+            itemCount.textContent = placedBlocks.length;
+
+            placedBlocks.forEach((b) => {
+                const preset = BLOCK_PRESETS[b.type];
+                const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                g.setAttribute('class', 'placed-item');
+                g.setAttribute('style', 'cursor: pointer; transition: transform 0.1s;');
+
+                // Outer Rectangle
+                const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+                rect.setAttribute('x', b.x - b.width / 2);
+                rect.setAttribute('y', b.y - b.height / 2);
+                rect.setAttribute('width', b.width);
+                rect.setAttribute('height', b.height);
+                rect.setAttribute('fill', preset.fill);
+                rect.setAttribute('stroke', '#000');
+                rect.setAttribute('stroke-width', '3');
+                rect.setAttribute('rx', '3');
+
+                g.appendChild(rect);
+
+                // Wood grain lines or TNT label
+                if (b.type === 'tnt') {
+                    const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                    txt.setAttribute('x', b.x);
+                    txt.setAttribute('y', b.y + 5);
+                    txt.setAttribute('text-anchor', 'middle');
+                    txt.setAttribute('font-family', 'Alfa Slab One, cursive');
+                    txt.setAttribute('font-size', '14');
+                    txt.setAttribute('fill', '#ffeb3b');
+                    txt.setAttribute('stroke', '#000');
+                    txt.setAttribute('stroke-width', '1');
+                    txt.textContent = 'TNT';
+                    g.appendChild(txt);
+                }
+
+                // Click on placed item to delete
+                g.addEventListener('click', (evt) => {
+                    evt.stopPropagation();
+                    placedBlocks = placedBlocks.filter(item => item.id !== b.id);
+                    renderBlocks();
+                });
+
+                svg.appendChild(g);
+            });
+        }
+
+        // Clear button
+        clearBtn.addEventListener('click', () => {
+            if (placedBlocks.length === 0) return;
+            if (confirm('Clear all blocks from canvas?')) {
+                placedBlocks = [];
+                renderBlocks();
+            }
+        });
+
+        // Deploy button
+        deployBtn.addEventListener('click', async () => {
+            if (placedBlocks.length === 0) {
+                alert('Please place at least one block or TNT crate to deploy your level!');
+                return;
+            }
+
+            deployBtn.disabled = true;
+            deployBtn.textContent = 'DEPLOYING...';
+
+            try {
+                const res = await fetch('/deploy-level', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ blocks: placedBlocks })
+                });
+
+                const data = await res.json();
+                if (data.success && data.redirect) {
+                    window.location.href = data.redirect;
+                } else {
+                    alert('Error deploying level.');
+                    deployBtn.disabled = false;
+                    deployBtn.textContent = '🚀 DEPLOY & PLAY';
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Failed to deploy level. Please try again.');
+                deployBtn.disabled = false;
+                deployBtn.textContent = '🚀 DEPLOY & PLAY';
+            }
+        });
+    </script>
+</body>
+
+</html>

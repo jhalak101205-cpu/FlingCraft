@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - Arcade Edition</title>
+    <link rel="stylesheet" href="/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Courier+Prime:wght@400;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body class="home-scene">
+
+    <!-- Profile Centered Panel -->
+    <main class="menu-container profile-panel">
+        <header class="menu-header">
+            <h1 class="arcade-title small">PLAYER STATS</h1>
+            <p class="arcade-subtitle">Your siege history</p>
+        </header>
+
+        <!-- Dynamic User Info -->
+        <div class="stats-box">
+            <div class="stat-line">
+                <span class="stat-label">HERO:</span>
+                <span class="stat-value" id="display-name">---</span>
+            </div>
+            <div class="stat-line">
+                <span class="stat-label">EMAIL:</span>
+                <span class="stat-value" id="display-email">---</span>
+            </div>
+            <div class="stat-line">
+                <span class="stat-label">TOP SCORE:</span>
+                <span class="stat-value highlight" id="display-score">0</span>
+            </div>
+            <div class="stat-line">
+                <span class="stat-label">LATEST SCORE:</span>
+                <span class="stat-value highlight" id="display-latest-score">0</span>
+            </div>
+            <div class="stat-line">
+                <span class="stat-label">LEVELS:</span>
+                <span class="stat-value" id="display-levels">0</span>
+            </div>
+
+            <!-- NEW: Match History Section -->
+            <div class="battle-history" style="margin-top: 20px; border-top: 1px dashed rgba(255,255,255,0.2); padding-top: 15px; text-align: left;">
+                <h3 style="font-family: 'Alfa Slab One', cursive; font-size: 0.9rem; color: #ffeb3b; margin-bottom: 10px;">RECENT BATTLES:</h3>
+                <ul id="history-list" style="list-style: none; padding: 0; font-size: 0.9rem; line-height: 1.8; color: #fff;">
+                    <li style="opacity: 0.5;">No battles yet...</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="menu-actions">
+            <a href="/levels" class="menu-btn play-btn">ENTER BATTLE</a>
+
+            <!-- Real Logout: Sends a request to app.js to destroy the session -->
+            <a href="/logout" class="menu-btn logout-btn">LOGOUT</a>
+        </div>
+    </main>
+
+    <!-- Server-to-Client Data Bridge -->
+    <script id="user-data" type="application/json"><%- JSON.stringify(locals.user || null) %></script>
+
+    <!-- Connect Frontend Logic -->
+    <script type="module">
+        const user = JSON.parse(document.getElementById('user-data').textContent);
+        
+        // --- AUTH SYNC ---
+        // We save the server-side user to localStorage so the Home Page 
+        // and other frontend components know we are logged in!
+        if (user) {
+            localStorage.setItem("gameUser", JSON.stringify(user));
+        }
+
+        // If the session somehow failed (e.g. session expired), send them back to login
+        if (!user) {
+            localStorage.removeItem("gameUser"); // Clear any stale data
+            window.location.href = "/login";
+        } else {
+            // Update the UI labels with real data from MongoDB
+            document.getElementById("display-name").textContent = user.name;
+            document.getElementById("display-email").textContent = user.email;
+            document.getElementById("display-score").textContent = (user.highScore || 0).toLocaleString();
+            document.getElementById("display-latest-score").textContent = (user.latestScore || 0).toLocaleString();
+            
+            // Format levels as "X / 10" for a better arcade look
+            document.getElementById("display-levels").textContent = `${user.levelsDone || 0} / 10`;
+
+            // RENDER MATCH HISTORY
+            const historyList = document.getElementById("history-list");
+            const history = user.history || [];
+            if (history.length > 0) {
+                historyList.innerHTML = history.map(match => `
+                    <li>
+                        <span style="color: #ffccbc; font-family: 'Alfa Slab One', cursive;">Lvl ${match.level}:</span> 
+                        <span style="color: #ffeb3b; font-weight: bold;">${match.score} pts</span>
+                        <small style="opacity: 0.5; margin-left: 10px;">${new Date(match.date).toLocaleDateString()}</small>
+                    </li>
+                `).join('');
+            }
+        }
+
+        // --- LOGOUT HANDLER ---
+        // When clicking logout, we must clear the localStorage so the UI updates immediately
+        document.querySelector('.logout-btn').addEventListener('click', () => {
+            localStorage.removeItem("gameUser");
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,1018 @@
+@import url('https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Courier+Prime:wght@400;700&display=swap');
+
+body {
+    overflow: hidden;
+    background: #111;
+    font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    color: #fff;
+    margin: 0;
+}
+
+/* ==================================================
+   GAME HUD (Heads-Up Display)
+   ================================================== */
+.game-hud {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 40px;
+    z-index: 1000;
+    pointer-events: none;
+}
+
+.hud-item {
+    background: #d35400;
+    border: 4px solid #000;
+    box-shadow: 6px 6px 0 #000;
+    padding: 10px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.hud-item .label {
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.8rem;
+    font-weight: 900;
+    color: #000;
+    opacity: 0.8;
+}
+
+.hud-item .value {
+    font-family: 'Alfa Slab One', cursive;
+    font-size: 1.5rem;
+    color: #fff;
+    -webkit-text-stroke: 1px #000;
+}
+.hud-item.player-display {
+    background: #2980b9; /* A nice blue to distinguish from Level/Score */
+}
+
+.hud-item.player-display .label {
+    color: #fff;
+    opacity: 0.9;
+}
+
+/* ==================================================
+   LEVEL COMPLETE / GAME POPUPS
+   ================================================== */
+
+/* ==================================================
+   GAME POPUPS (Shared Arcade Style)
+   ================================================== */
+
+.level-complete-overlay,
+.back-confirm-overlay {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.9);
+    backdrop-filter: blur(5px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+    z-index: 2000;
+}
+
+/* Visibility Toggle */
+.level-complete-overlay.is-visible,
+.back-confirm-overlay.is-visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* Actual Popup Boxes */
+.level-complete-popup,
+.back-confirm-popup {
+    position: relative;
+    width: min(94vw, 620px);
+    background: #d35400;
+    border: 6px solid #000;
+    box-shadow: 12px 12px 0px rgba(0, 0, 0, 0.5);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 50px 30px;
+    text-align: center;
+}
+
+/* Bounce entrance for both */
+.is-visible .level-complete-popup,
+.is-visible .back-confirm-popup {
+    animation: arcadeBounce 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* Kickers (Small labels above titles) */
+.popup-kicker,
+.back-confirm-kicker {
+    font-family: 'Alfa Slab One', cursive;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.22em;
+    color: #000;
+    margin-bottom: 20px;
+    opacity: 0.85;
+}
+
+/* Large Titles */
+.popup-title,
+.back-confirm-title {
+    font-family: 'Alfa Slab One', cursive;
+    font-size: clamp(2rem, 8vw, 4rem);
+    color: #fbc2b5;
+    -webkit-text-stroke: 2px #000;
+    text-shadow: 4px 4px 0px #000;
+    margin: 0;
+    line-height: 1;
+}
+
+/* Message Text */
+.popup-subtitle,
+.back-confirm-message {
+    font-family: 'Courier Prime', monospace;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #fff;
+    max-width: 42ch;
+    margin: 30px 0 40px;
+    line-height: 1.4;
+    text-shadow: 2px 2px 0px #000;
+}
+
+/* Action Containers */
+.popup-actions,
+.back-confirm-actions {
+    display: flex;
+    gap: 20px;
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+    /* Helps on mobile */
+}
+
+/* Base Button Style */
+.game-btn,
+.back-home-btn,
+.back-cancel-btn {
+    flex: 1;
+    min-width: 180px;
+    max-width: 280px;
+    font-family: 'Alfa Slab One', cursive;
+    font-size: 1rem;
+    padding: 20px;
+    border: 5px solid #000;
+    cursor: pointer;
+    transition: all 0.1s;
+    position: relative;
+    top: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #fff;
+}
+
+/* Specific Button Colors */
+.game-btn-next,
+.back-home-btn {
+    background: #ffa502;
+    box-shadow: 0 10px 0 #000;
+}
+
+.game-btn-restart,
+.back-cancel-btn {
+    background: #ff4757;
+    box-shadow: 0 10px 0 #000;
+}
+
+.game-btn:hover,
+.back-home-btn:hover,
+.back-cancel-btn:hover {
+    filter: brightness(1.1);
+}
+
+.game-btn:active,
+.back-home-btn:active,
+.back-cancel-btn:active {
+    top: 5px;
+    box-shadow: 0 4px 0 #000;
+}
+
+/* ==================================================
+   HOME PAGE / MAIN MENU SCENE
+   ================================================== */
+.home-scene {
+    background:
+        radial-gradient(circle at center, rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.9)),
+        #111;
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+}
+
+.menu-container {
+    width: min(90vw, 500px);
+    background: #d35400;
+    border: 8px solid #000;
+    box-shadow: 15px 15px 0 rgba(0, 0, 0, 0.5);
+    padding: 60px 40px;
+    text-align: center;
+    animation: arcadeBounce 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* Compact version for Login/Auth pages to avoid overflow */
+.menu-container.compact {
+    padding: 30px 40px;
+    margin: 5px 0;
+}
+
+.arcade-title {
+    font-family: 'Alfa Slab One', cursive;
+    font-size: clamp(2.5rem, 8vw, 3.5rem);
+    color: #ffeb3b;
+    -webkit-text-stroke: 3px #000;
+    text-shadow: 6px 6px 0 #d35400, 10px 10px 0 #000;
+    margin: 0;
+    line-height: 1;
+}
+
+.arcade-title.smaller {
+    font-size: 2.2rem;
+    -webkit-text-stroke: 2px #000;
+}
+
+.arcade-subtitle {
+    font-family: 'Courier Prime', monospace;
+    font-size: 1.1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #fff;
+    margin-top: 10px;
+    letter-spacing: 0.1em;
+}
+
+.menu-actions {
+    margin-top: 50px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.menu-btn {
+    font-family: 'Alfa Slab One', cursive;
+    font-size: 1.2rem;
+    padding: 18px;
+    background: #fff;
+    border: 5px solid #000;
+    cursor: pointer;
+    transition: all 0.1s;
+    box-shadow: 0 8px 0 #000;
+    text-decoration: none;
+    color: #000;
+}
+
+.menu-btn:hover {
+    transform: translateY(-4px);
+    background: #ffeb3b;
+    box-shadow: 0 12px 0 #000;
+}
+
+.menu-btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 4px 0 #000;
+}
+
+.play-btn {
+    background: #ffa502;
+    color: #fff;
+    font-size: 1.8rem;
+    -webkit-text-stroke: 1px #000;
+}
+
+.logout-btn {
+    background: #ff4757;
+    color: #fff;
+}
+
+.logout-btn:hover {
+    background: #ff6b81 !important;
+}
+
+/* Specific UI for overlays/popups on home */
+.arcade-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.92);
+    display: grid;
+    place-items: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: 0.3s;
+    z-index: 5000;
+}
+
+.arcade-overlay.is-visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.arcade-popup {
+    background: #e67e22;
+    border: 6px solid #000;
+    padding: 40px;
+    width: min(90vw, 450px);
+    position: relative;
+    text-align: center;
+}
+
+.arcade-popup-title {
+    font-family: 'Alfa Slab One', cursive;
+    font-size: 2rem;
+    color: #fff;
+    -webkit-text-stroke: 1.5px #000;
+    margin-bottom: 30px;
+}
+
+.profile-content,
+.settings-content {
+    font-family: 'Courier Prime', monospace;
+    color: #fff;
+    text-align: left;
+    margin-bottom: 30px;
+}
+
+.setting-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.arcade-select {
+    font-family: 'Courier Prime', monospace;
+    padding: 5px;
+    border: 3px solid #000;
+    background: #fff;
+}
+
+.arcade-btn-toggle {
+    font-family: 'Alfa Slab One', cursive;
+    background: #27ae60;
+    color: #fff;
+    border: 3px solid #000;
+    padding: 5px 10px;
+    cursor: pointer;
+}
+
+.arcade-btn {
+    font-family: 'Alfa Slab One', cursive;
+    background: #eee;
+    color: #000;
+    border: 4px solid #000;
+    padding: 10px 25px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #000;
+    transition: 0.1s;
+    text-transform: uppercase;
+    margin-top: 20px;
+}
+
+.arcade-btn:hover {
+    background: #ffeb3b;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 0 #000;
+}
+
+.arcade-btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 #000;
+}
+
+/* Make profile data values stand out */
+.profile-content span,
+.settings-content span {
+    color: #ffeb3b;
+    font-weight: 900;
+    margin-left: 10px;
+}
+
+.popup-final-score {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 4px dashed rgba(0, 0, 0, 0.2);
+    font-family: 'Alfa Slab One', cursive;
+    font-size: 1.8rem;
+    color: #000;
+}
+
+/* Retro Corner Nails */
+.corner-nail {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: #fff;
+    border-radius: 50%;
+    border: 2px solid #000;
+}
+
+.top-left {
+    top: 10px;
+    left: 10px;
+}
+
+.top-right {
+    top: 10px;
+    right: 10px;
+}
+
+.bottom-left {
+    bottom: 10px;
+    left: 10px;
+}
+
+.bottom-right {
+    bottom: 10px;
+    right: 10px;
+}
+
+/* Alert Messages */
+.alert {
+    padding: 15px;
+    margin-bottom: 20px;
+    border: 4px solid #000;
+    font-family: 'Courier Prime', monospace;
+    font-weight: 700;
+    text-align: center;
+    box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.3);
+}
+
+.alert-success {
+    background: #2ecc71;
+    color: #fff;
+}
+
+.alert-error {
+    background: #e74c3c;
+    color: #fff;
+}
+
+/* ==================================================
+   AUTH & FORMS (Login / Register)
+   ================================================== */
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    /* Tighter gap for better layout */
+    text-align: left;
+    margin-top: 20px;
+}
+
+.google-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: #fff;
+    border: 4px solid #000;
+    padding: 12px;
+    font-family: 'Alfa Slab One', cursive;
+    font-size: 0.9rem;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #000;
+    transition: 0.1s;
+    margin-top: 5px;
+}
+
+.google-btn img {
+    width: 20px;
+    height: 20px;
+}
+
+.google-btn:hover {
+    background: #f1f1f1;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 0 #000;
+}
+
+.google-btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 #000;
+}
+
+.back-menu-btn {
+    padding: 10px;
+    font-size: 1rem;
+}
+
+.input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.input-group label {
+    font-family: 'Alfa Slab One', cursive;
+    font-size: 0.8rem;
+    color: #ffd59a;
+}
+
+.input-group input {
+    padding: 15px;
+    background: #fff;
+    border: 4px solid #000;
+    font-family: 'Courier Prime', monospace;
+    font-size: 1.1rem;
+    outline: none;
+}
+
+.input-group input:focus {
+    background: #fff9e6;
+    border-color: #ffeb3b;
+}
+
+.toggle-text {
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.9rem;
+    color: #fff;
+    margin: 15px 0;
+}
+
+.link-btn {
+    background: none;
+    border: none;
+    color: #ffeb3b;
+    font-family: 'Alfa Slab One', cursive;
+    font-size: 0.8rem;
+    cursor: pointer;
+    text-decoration: underline;
+    padding: 0;
+    margin-left: 5px;
+}
+
+.link-btn:hover {
+    color: #fff;
+}
+
+/* ==================================================
+   PROFILE & STATS
+   ================================================== */
+.stats-box {
+    background: rgba(0, 0, 0, 0.4);
+    border: 4px solid #000;
+    padding: 25px;
+    margin: 30px 0;
+}
+
+.stat-line {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px dashed rgba(255, 255, 255, 0.2);
+}
+
+.stat-label {
+    font-family: 'Alfa Slab One', cursive;
+    color: #ffccbc;
+}
+
+.stat-value {
+    font-family: 'Courier Prime', monospace;
+    font-weight: 900;
+}
+
+.stat-value.highlight {
+    color: #ffeb3b;
+}
+
+/* ==================================================
+   COMING SOON & ANIMATIONS
+   ================================================== */
+.coming-soon-content {
+    margin-top: 40px;
+}
+
+.pixel-loader {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 30px;
+}
+
+.pixel-block {
+    width: 20px;
+    height: 20px;
+    background: #fff;
+    border: 2px solid #000;
+    animation: pixelPulse 1.5s infinite ease-in-out;
+}
+
+/* Delaying animations for a "wave" effect */
+.delay-1 {
+    animation-delay: 0.2s;
+}
+
+.delay-2 {
+    animation-delay: 0.4s;
+}
+
+.countdown-container {
+    margin-top: 30px;
+    font-family: 'Alfa Slab One', cursive;
+    font-size: 1.2rem;
+    color: #ffeb3b;
+    -webkit-text-stroke: 1px #000;
+}
+
+/* Retro Pulse Animation Keyframes */
+@keyframes pixelPulse {
+
+    0%,
+    100% {
+        transform: scale(1);
+        background: #fff;
+    }
+
+    50% {
+        transform: scale(1.5);
+        background: #ffeb3b;
+    }
+}
+
+@keyframes arcadeBounce {
+    0% {
+        transform: scale(0.5) translateY(-50px);
+        opacity: 0;
+    }
+
+    100% {
+        transform: scale(1) translateY(0);
+        opacity: 1;
+    }
+}
+
+/* ==================================================
+   LEVEL SELECTION PAGE (Arcade Edition)
+   ================================================== */
+
+.menu-container.levels-panel {
+    width: min(94vw, 680px);
+    padding: 35px 30px;
+    margin: 20px auto;
+    position: relative;
+}
+
+/* Progress Tracker */
+.level-progress-tracker {
+    background: rgba(0, 0, 0, 0.45);
+    border: 4px solid #000;
+    padding: 12px 20px;
+    margin: 20px 0 25px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.level-progress-stats {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'Alfa Slab One', cursive;
+    font-size: 0.9rem;
+    color: #ffeb3b;
+    letter-spacing: 0.05em;
+}
+
+.level-progress-stats .star-count {
+    color: #ffd54f;
+    font-family: 'Courier Prime', monospace;
+    font-weight: 700;
+    font-size: 1rem;
+}
+
+.level-progress-bar-track {
+    width: 100%;
+    height: 14px;
+    background: #222;
+    border: 3px solid #000;
+    overflow: hidden;
+}
+
+.level-progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ffca28, #4caf50);
+    transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Level Grid */
+.levels-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+    margin-bottom: 30px;
+}
+
+@media (max-width: 580px) {
+    .levels-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+    }
+}
+
+@media (max-width: 380px) {
+    .levels-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* Base Level Card */
+.level-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1;
+    min-height: 85px;
+    border: 4px solid #000;
+    border-radius: 12px;
+    text-decoration: none;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+/* Unlocked Level (Playable / Completed) */
+.level-card.unlocked {
+    background: linear-gradient(180deg, #fffde7 0%, #fff59d 45%, #ffd54f 100%);
+    box-shadow: 0 8px 0 #000;
+}
+
+.level-card.unlocked:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 0 #000;
+    filter: brightness(1.08);
+}
+
+.level-card.unlocked:active {
+    transform: translateY(4px);
+    box-shadow: 0 4px 0 #000;
+}
+
+/* Completed Level with Distinct Polish */
+.level-card.completed {
+    background: linear-gradient(180deg, #ffffff 0%, #e8f5e9 40%, #c8e6c9 70%, #a5d6a7 100%);
+    box-shadow: 0 8px 0 #000;
+}
+
+.level-card.completed:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 0 #000;
+    filter: brightness(1.06);
+}
+
+/* Current / Next Playable Mission */
+.level-card.current {
+    background: linear-gradient(180deg, #fff9c4 0%, #ffeb3b 40%, #ffa000 100%);
+    box-shadow: 0 8px 0 #000;
+    animation: currentMissionPulse 1.8s infinite ease-in-out;
+}
+
+@keyframes currentMissionPulse {
+    0%, 100% {
+        box-shadow: 0 8px 0 #000, 0 0 10px rgba(255, 235, 59, 0.6);
+    }
+    50% {
+        box-shadow: 0 8px 0 #000, 0 0 22px rgba(255, 235, 59, 0.95);
+    }
+}
+
+/* Locked Level */
+.level-card.locked {
+    background: linear-gradient(180deg, #eceff1 0%, #cfd8dc 50%, #b0bec5 100%);
+    box-shadow: 0 6px 0 #37474f;
+    border-color: #263238;
+    cursor: not-allowed;
+    opacity: 0.75;
+    filter: grayscale(0.5);
+}
+
+.level-card.locked:hover {
+    transform: none;
+    box-shadow: 0 6px 0 #37474f;
+}
+
+/* Card Typography & Icons */
+.level-num {
+    font-family: 'Alfa Slab One', cursive;
+    font-size: 1.8rem;
+    color: #212121;
+    -webkit-text-stroke: 1px rgba(0, 0, 0, 0.15);
+    line-height: 1;
+    margin-top: 2px;
+}
+
+.level-card.completed .level-num {
+    color: #1b5e20;
+}
+
+.level-lock-icon {
+    font-size: 1.8rem;
+    line-height: 1;
+    color: #546e7a;
+    filter: drop-shadow(0 2px 0 rgba(0,0,0,0.3));
+}
+
+/* Stars Container */
+.level-stars-container {
+    display: flex;
+    gap: 3px;
+    margin-top: 6px;
+}
+
+.star-icon {
+    font-size: 0.85rem;
+    line-height: 1;
+    filter: drop-shadow(0 1px 0 rgba(0,0,0,0.5));
+}
+
+.star-icon.filled {
+    color: #fbc02d;
+    text-shadow: 0 0 4px rgba(251, 192, 45, 0.8);
+}
+
+.star-icon.empty {
+    color: rgba(0, 0, 0, 0.25);
+}
+
+/* Badge for current mission */
+.current-badge {
+    position: absolute;
+    top: -10px;
+    background: #e74c3c;
+    color: #fff;
+    font-family: 'Alfa Slab One', cursive;
+    font-size: 0.55rem;
+    padding: 2px 6px;
+    border: 2px solid #000;
+    box-shadow: 2px 2px 0 #000;
+    letter-spacing: 0.05em;
+    border-radius: 4px;
+    text-transform: uppercase;
+}
+
+.levels-bottom-actions {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+}
+
+/* ==================================================
+   LEVEL BUILDER STUDIO
+   ================================================== */
+
+.menu-container.builder-panel {
+    width: min(96vw, 860px);
+    padding: 30px 25px;
+    margin: 15px auto;
+    position: relative;
+}
+
+/* Builder Palette */
+.builder-palette {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin: 15px 0 20px;
+    flex-wrap: wrap;
+}
+
+.palette-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #ffa502;
+    border: 4px solid #000;
+    box-shadow: 0 6px 0 #000;
+    padding: 10px 16px;
+    font-family: 'Alfa Slab One', cursive;
+    font-size: 0.85rem;
+    color: #fff;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: transform 0.1s, box-shadow 0.1s, background 0.1s;
+    user-select: none;
+}
+
+.palette-btn:hover {
+    filter: brightness(1.1);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 0 #000;
+}
+
+.palette-btn:active,
+.palette-btn.active {
+    background: #ff4757;
+    transform: translateY(3px);
+    box-shadow: 0 3px 0 #000;
+    border-color: #ffeb3b;
+}
+
+.palette-btn.tnt-btn {
+    background: #c0392b;
+}
+
+.palette-btn.tnt-btn.active {
+    background: #e74c3c;
+    border-color: #fff;
+}
+
+.palette-icon-preview {
+    display: inline-block;
+    border: 2px solid #000;
+    background: #b5763f;
+}
+
+.palette-icon-preview.tnt {
+    background: #c0392b;
+    color: #ffeb3b;
+    font-size: 0.75rem;
+    font-weight: bold;
+    padding: 2px 4px;
+    border: 2px solid #fff;
+}
+
+/* Builder Canvas Area */
+.builder-canvas-container {
+    position: relative;
+    width: 100%;
+    height: 380px;
+    background:
+        linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px),
+        #1c1c1c;
+    background-size: 20px 20px;
+    border: 5px solid #000;
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+    overflow: hidden;
+    cursor: crosshair;
+    margin-bottom: 20px;
+}
+
+.builder-ground-visual {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 40px;
+    background: #2d2d2d;
+    border-top: 4px solid #000;
+    pointer-events: none;
+    z-index: 10;
+}
+
+.builder-ground-label {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 0.1em;
+    pointer-events: none;
+    z-index: 11;
+}
+
+/* Builder Info / Stats Bar */
+.builder-info-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(0,0,0,0.4);
+    border: 3px solid #000;
+    padding: 8px 16px;
+    margin-bottom: 15px;
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.85rem;
+    color: #ffeb3b;
+    font-weight: 700;
+}
+
+/* Controls / Bottom Actions */
+.builder-actions {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.builder-actions .menu-btn {
+    flex: 1;
+    min-width: 180px;
+    max-width: 250px;
+    padding: 14px 20px;
+    font-size: 0.95rem;
+}

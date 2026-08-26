@@ -1,0 +1,74 @@
+<%- include("header") %>
+
+<nav class="game-hud">
+    <div class="hud-item level-display">
+        <span class="label">LEVEL</span>
+        <span class="value level-number">LEVEL 2</span>
+    </div>
+    
+    <div class="hud-item score-display">
+        <span class="label">SCORE</span>
+        <span class="value score-value">0</span>
+    </div>
+
+    <div class="hud-item player-display">
+        <span class="label">PLAYER</span>
+        <span class="value user-name"><%= (user && (user.name || user.username)) ? (user.name || user.username) : 'HERO' %></span>
+    </div>
+</nav>
+
+
+<!-- Level Complete Popup -->
+<section class="level-complete-overlay" aria-live="polite">
+  <div class="level-complete-popup">
+    <!-- rivets -->
+    <div class="corner-nail top-left"></div>
+    <div class="corner-nail top-right"></div>
+    <div class="corner-nail bottom-left"></div>
+    <div class="corner-nail bottom-right"></div>
+
+    <p class="popup-kicker">Victory</p>
+    <h1 class="popup-title">LEVEL COMPLETE</h1>
+    <p class="popup-subtitle">
+      Level 2 cleared! The stronghold has fallen.
+    </p>
+
+    <div class="popup-actions">
+      <button class="game-btn game-btn-next" type="button">NEXT LEVEL</button>
+      <button class="game-btn game-btn-restart" type="button">RESTART</button>
+    </div>
+
+    <div class="popup-final-score">
+        SCORE: <span class="popup-score-value">0</span>
+    </div>
+  </div>
+</section>
+
+<!-- Back button confirmation -->
+<section class="back-confirm-overlay" aria-live="polite">
+  <div class="back-confirm-popup">
+    <div class="corner-nail top-left"></div>
+    <div class="corner-nail top-right"></div>
+    <div class="corner-nail bottom-left"></div>
+    <div class="corner-nail bottom-right"></div>
+
+    <div class="back-confirm-kicker">Navigation</div>
+    <h2 class="back-confirm-title">LEAVE GAME?</h2>
+    <p class="back-confirm-message">Your current progress will be lost. Return to the main menu?</p>
+
+    <div class="back-confirm-actions">
+      <button class="back-home-btn" type="button">HOME PAGE</button>
+      <button class="back-cancel-btn" type="button">CANCEL</button>
+    </div>
+  </div>
+</section>
+
+<script type="module">
+  import { initBackButtonConfirmation } from "/logic/backPopup.js";
+  initBackButtonConfirmation({ homeUrl: "/" });
+</script>
+
+<!-- LOAD LEVEL 2 SCRIPT -->
+<script type="module" src="/main2.js"></script>
+
+<%- include("footer") %>

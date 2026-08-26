@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Angry Birds - Arcade Edition</title>
+    <link rel="stylesheet" href="/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Courier+Prime:wght@400;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body class="home-scene">
+
+    <!-- Main Game Menu Panel -->
+    <main class="menu-container">
+
+        <!-- Game Title Section -->
+        <header class="menu-header">
+            <h1 class="arcade-title">ANGRY BIRDS</h1>
+            <p class="arcade-subtitle">Physics Siege Edition</p>
+        </header>
+
+        <!-- Navigation Buttons -->
+        <div class="menu-actions">
+            <!-- PLAY Button leads to the level select page -->
+            <a href="/levels" class="menu-btn play-btn">PLAY GAME</a>
+
+            <button class="menu-btn btn-profile">PROFILE</button>
+            <button class="menu-btn btn-settings">SETTINGS</button>
+
+            <div class="small-actions">
+                <button class="sound-toggle-btn">🔊 ON</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- UI POPUPS (Initially Hidden) -->
+
+    <!-- 1. Player Profile Popup -->
+    <section class="profile-overlay arcade-overlay" aria-live="polite">
+        <div class="arcade-popup">
+            <div class="corner-nail top-left"></div>
+            <div class="corner-nail top-right"></div>
+            <div class="corner-nail bottom-left"></div>
+            <div class="corner-nail bottom-right"></div>
+
+            <h2 class="arcade-popup-title">PLAYER PROFILE</h2>
+            <div class="profile-content">
+                <p>NAME: <span id="home-display-name">GUEST</span></p>
+                <p>EMAIL: <span id="home-display-email">---</span></p>
+                <p>LEVELS: <span id="home-display-levels">0</span></p>
+                <p>HIGH SCORE: <span id="home-display-score">0</span></p>
+                <p>LATEST SCORE: <span id="home-display-latest-score">0</span></p>
+                
+                <!-- NEW: Match History Section -->
+                <div class="battle-history" style="margin-top: 20px; border-top: 2px dashed rgba(255,255,255,0.2); padding-top: 10px;">
+                    <h3 style="font-family: 'Alfa Slab One', cursive; font-size: 0.9rem; color: #ffeb3b; margin-bottom: 10px;">RECENT BATTLES:</h3>
+                    <ul id="history-list" style="list-style: none; padding: 0; font-size: 0.8rem; line-height: 1.6;">
+                        <!-- Match items will be injected here by JS -->
+                        <li style="opacity: 0.5;">No battles yet...</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="popup-controls" style="display: flex; flex-direction: column; gap: 10px; width: 100%;">
+                <button class="close-popup-btn arcade-btn">BACK</button>
+                <a href="/logout" class="arcade-btn logout-btn" style="text-decoration: none;">LOGOUT</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. Settings Popup -->
+    <section class="settings-overlay arcade-overlay" aria-live="polite">
+        <div class="arcade-popup">
+            <div class="corner-nail top-left"></div>
+            <div class="corner-nail top-right"></div>
+            <div class="corner-nail bottom-left"></div>
+            <div class="corner-nail bottom-right"></div>
+
+            <h2 class="arcade-popup-title">SETTINGS</h2>
+
+            <div class="settings-content">
+                <div class="setting-row">
+                    <label>DIFFICULTY</label>
+                    <select class="arcade-select">
+                        <option>EASY</option>
+                        <option selected>NORMAL</option>
+                        <option>HARDCORE</option>
+                    </select>
+                </div>
+                <div class="setting-row">
+                    <span>MUSIC</span>
+                    <button class="arcade-btn-toggle">ENABLED</button>
+                </div>
+            </div>
+
+            <button class="close-popup-btn arcade-btn">SAVE & EXIT</button>
+        </div>
+    </section>
+
+    <!-- Server-to-Client Data Bridge -->
+    <script id="user-data" type="application/json"><%- JSON.stringify(locals.user || null) %></script>
+
+    <!-- Setup the JS logic for buttons -->
+    <script type="module">
+        import { initHomeUI } from "/logic/settings.js";
+        import { initSoundSystem } from "/logic/sound.js";
+        import { checkAuth } from "/logic/auth.js";
+
+        // 1. Connect the popup buttons
+        initHomeUI();
+        initSoundSystem();
+
+        // [AUTH GUARD]: Override Profile button to check login status
+        const profileBtn = document.querySelector(".btn-profile");
+        const profilePopup = document.querySelector(".profile-overlay");
+
+        profileBtn.addEventListener("click", (e) => {
+            const user = checkAuth();
+            if (!user) {
+                // Not logged in? Stop the popup and send to login page!
+                e.stopPropagation(); // Prevents the default popup from settings.js
+                window.location.href = "/login";
+            }
+        });
+
+        // [SYNC]: Add listener for the new logout button in the popup
+        document.querySelector('.logout-btn').addEventListener('click', () => {
+            localStorage.removeItem("gameUser");
+        });
+
+        // 2. Load Real Profile Data if it exists
+        // [SYNC]: Prioritize the server-side EJS user
+        let user = JSON.parse(document.getElementById('user-data').textContent);
+
+        if (user) {
+            // Save to localStorage so children pages can see it too
+            localStorage.setItem("gameUser", JSON.stringify(user));
+
+            // Synchronize the UI with real user data
+            document.getElementById("home-display-name").textContent = user.name || user.username || "HERO";
+            document.getElementById("home-display-email").textContent = user.email;
+            document.getElementById("home-display-levels").textContent = `${user.levelsDone || 0} / 10`;
+            document.getElementById("home-display-score").textContent = (user.highScore || 0).toLocaleString();
+            document.getElementById("home-display-latest-score").textContent = (user.latestScore || 0).toLocaleString();
+
+            // RENDER MATCH HISTORY
+            const historyList = document.getElementById("history-list");
+            if (user.history && user.history.length > 0) {
+                historyList.innerHTML = user.history.map(match => `
+                    <li>
+                        <span style="color: #fff;">Lvl ${match.level}:</span> 
+                        <span style="color: #ffeb3b; font-weight: bold;">${match.score} pts</span>
+                        <small style="opacity: 0.5; margin-left: 10px;">${new Date(match.date).toLocaleDateString()}</small>
+                    </li>
+                `).join('');
+            }
+        } else {
+            // Clean up localStorage and reset UI to GUEST
+            localStorage.removeItem("gameUser");
+            document.getElementById("home-display-name").textContent = "GUEST";
+            document.getElementById("home-display-email").textContent = "---";
+            document.getElementById("home-display-levels").textContent = "0 / 10";
+            document.getElementById("home-display-score").textContent = "0";
+            document.getElementById("home-display-latest-score").textContent = "0";
+            document.getElementById("history-list").innerHTML = '<li style="opacity: 0.5;">No battles yet...</li>';
+        }
+    </script>
+</body>
+
+</html>
