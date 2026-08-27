@@ -374,7 +374,7 @@ app.post('/register', async (req, res, next) => {
         req.flash('success_msg', 'Registration successful! Please log in.');
         return res.redirect('/login');
       }
-      req.flash('success_msg', `Welcome to Angry Birds, ${newUser.username}!`);
+      req.flash('success_msg', `Welcome to FlingCraft, ${newUser.username}!`);
       return res.redirect('/levels');
     });
 
@@ -491,6 +491,6 @@ app.get('/comingsoon', isLoggedIn, (req, res) => {
 // START THE SERVER
 const PORT = process.env.PORT || 7001;
 app.listen(PORT, () => {
-  console.log(`--- ANGRY BIRDS SYSTEM ONLINE AT PORT ${PORT} ---`);
+  console.log(`--- FLINGCRAFT SYSTEM ONLINE AT PORT ${PORT} ---`);
   console.log(`Visit: http://localhost:${PORT}`);
 });
