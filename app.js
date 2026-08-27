@@ -17,11 +17,15 @@ const validator = require('validator');
 const mongoose = require('mongoose');
 
 // --- DATABASE CONNECTION ---
-mongoose.connect('mongodb://127.0.0.1:27017/AngryBird')
+const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/AngryBird';
+mongoose.connect(MONGODB_URI)
   .then(() => console.log("--- DATABASE CONNECTED SUCCESSFULLY ---"))
-  .catch(err => console.error("!!! DATABASE CONNECTION ERROR !!!", err));
+  .catch(err => console.error("!!! DATABASE CONNECTION ERROR !!!", err.message));
 
 // --- CONFIGURATION ---
+
+// Trust proxy for cloud deployments (Render, Heroku, etc.)
+app.set('trust proxy', 1);
 
 // 1. Body Parsers
 app.use(express.urlencoded({ extended: true }));
@@ -29,7 +33,7 @@ app.use(express.json()); // Enable JSON parsing for fetch API requests
 
 // 2. Setup Sessions
 app.use(session({
-  secret: 'arcade-secret-key',
+  secret: process.env.SESSION_SECRET || 'arcade-secret-key',
   resave: false,
   saveUninitialized: false,
   cookie: { maxAge: 24 * 60 * 60 * 1000 }
