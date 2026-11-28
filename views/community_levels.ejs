@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlingCraft - Community Levels Arena</title>
+    <link rel="stylesheet" href="/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Courier+Prime:wght@400;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body class="home-scene">
+
+    <main class="menu-container community-panel">
+        <!-- Corner Rivets -->
+        <div class="corner-nail top-left"></div>
+        <div class="corner-nail top-right"></div>
+        <div class="corner-nail bottom-left"></div>
+        <div class="corner-nail bottom-right"></div>
+
+        <!-- Header -->
+        <header class="menu-header" style="margin-bottom: 10px;">
+            <h1 class="arcade-title smaller">COMMUNITY STRONGHOLDS</h1>
+            <p class="arcade-subtitle">PLAY & RATE PLAYER-BUILT LEVELS</p>
+        </header>
+
+        <!-- Filter Tabs by Tag -->
+        <div class="community-filters">
+            <a href="/community-levels?filter=all" class="filter-chip <%= activeFilter === 'all' ? 'active' : '' %>">🌐 ALL</a>
+            <a href="/community-levels?filter=best" class="filter-chip <%= activeFilter === 'best' ? 'active' : '' %>">🏆 BEST RATED</a>
+            <a href="/community-levels?filter=hardest" class="filter-chip <%= activeFilter === 'hardest' ? 'active' : '' %>">💀 HARDEST</a>
+            <a href="/community-levels?filter=popular" class="filter-chip <%= activeFilter === 'popular' ? 'active' : '' %>">🎮 MOST PLAYED</a>
+            <a href="/community-levels?filter=tnt" class="filter-chip <%= activeFilter === 'tnt' ? 'active' : '' %>">🧨 TNT CHAOS</a>
+        </div>
+
+        <!-- Community Levels Grid -->
+        <div class="community-grid">
+            <% if (!levels || levels.length === 0) { %>
+                <div class="community-empty">
+                    No community levels match this filter yet. Be the first to deploy one!
+                </div>
+            <% } else { %>
+                <% levels.forEach(lvl => { %>
+                    <div class="community-card">
+                        <!-- Top Row: Dynamic Badges / Tags -->
+                        <div class="community-tags">
+                            <% if (lvl.tags && lvl.tags.length > 0) { %>
+                                <% lvl.tags.forEach(tag => { %>
+                                    <span class="level-tag tag-<%= tag.type %>"><%= tag.label %></span>
+                                <% }) %>
+                            <% } else { %>
+                                <span class="level-tag tag-new">🏰 CUSTOM SIEGE</span>
+                            <% } %>
+                        </div>
+
+                        <!-- Level Title & Creator -->
+                        <div class="community-card-main">
+                            <h3 class="community-level-title"><%= lvl.title %></h3>
+                            <p class="community-creator">BY <span><%= lvl.creatorName %></span></p>
+                        </div>
+
+                        <!-- Stats & Star Rating Display -->
+                        <div class="community-stats-row">
+                            <div class="community-rating-box" title="<%= lvl.ratingsCount %> player ratings">
+                                <span class="gold-stars">
+                                    <% const roundedStars = Math.round(lvl.avgRating || 0); %>
+                                    <% for (let s = 1; s <= 5; s++) { %>
+                                        <span class="<%= s <= roundedStars ? 'star-on' : 'star-off' %>">★</span>
+                                    <% } %>
+                                </span>
+                                <span class="rating-num">
+                                    <%= lvl.avgRating ? lvl.avgRating.toFixed(1) : 'NEW' %>
+                                    <small>(<%= lvl.ratingsCount %>)</small>
+                                </span>
+                            </div>
+
+                            <div class="community-meta-pills">
+                                <span class="meta-pill" title="Difficulty Rating">
+                                    💀 DIFF: <%= lvl.avgDifficulty ? lvl.avgDifficulty.toFixed(1) + '/5' : '---' %>
+                                </span>
+                                <span class="meta-pill" title="Blocks & TNT">
+                                    🧱 <%= lvl.blockCount %> <% if (lvl.tntCount > 0) { %>• 🧨 <%= lvl.tntCount %><% } %>
+                                </span>
+                                <span class="meta-pill" title="Total Plays">
+                                    ▶ <%= lvl.plays || 0 %> PLAYS
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Play Action -->
+                        <a href="/custom-game/<%= lvl.id %>" class="menu-btn play-btn community-play-btn">
+                            ⚔️ PLAY LEVEL
+                        </a>
+                    </div>
+                <% }) %>
+            <% } %>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="builder-actions" style="margin-top: 12px;">
+            <a href="/builder" class="menu-btn play-btn" style="background: #27ae60; text-decoration: none;">🛠️ BUILD NEW LEVEL</a>
+            <a href="/levels" class="menu-btn logout-btn" style="text-decoration: none;">BACK TO LEVELS</a>
+        </div>
+    </main>
+
+</body>
+
+</html>

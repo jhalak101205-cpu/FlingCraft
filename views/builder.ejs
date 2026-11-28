@@ -20,10 +20,19 @@
         <div class="corner-nail bottom-right"></div>
 
         <!-- Header -->
-        <header class="menu-header" style="margin-bottom: 10px;">
+        <header class="menu-header" style="margin-bottom: 8px;">
             <h1 class="arcade-title smaller">CREATE YOUR LEVEL</h1>
-            <p class="arcade-subtitle">BUILD WITH WOOD & TNT, THEN DEPLOY!</p>
+            <p class="arcade-subtitle">BUILD WITH WOOD & TNT, THEN DEPLOY TO COMMUNITY!</p>
         </header>
+
+        <!-- Level Name Input & Community Shortcut -->
+        <div style="display: flex; gap: 10px; align-items: center; justify-content: center; margin-bottom: 10px; flex-wrap: wrap;">
+            <input type="text" id="levelTitleInput" maxlength="32" placeholder="NAME YOUR STRONGHOLD (e.g. Skull Tower)"
+                style="flex: 1; min-width: 220px; max-width: 380px; padding: 8px 12px; border: 3px solid #000; font-family: 'Courier Prime', monospace; font-weight: 700; font-size: 0.88rem; background: #fff9e6; outline: none;">
+            <a href="/community-levels" class="menu-btn" style="padding: 8px 14px; font-size: 0.78rem; background: #2980b9; color: #fff; text-decoration: none;">
+                🌐 BROWSE COMMUNITY LEVELS
+            </a>
+        </div>
 
         <!-- Tool Selection Palette -->
         <div class="builder-palette">
@@ -61,8 +70,9 @@
 
         <!-- Bottom Action Controls -->
         <div class="builder-actions">
-            <button type="button" class="menu-btn" id="clearBtn" style="background: #e74c3c;">🗑️ CLEAR ALL</button>
+            <button type="button" class="menu-btn" id="clearBtn" style="background: #e74c3c; color: #fff;">🗑️ CLEAR ALL</button>
             <button type="button" class="menu-btn play-btn" id="deployBtn" style="background: #27ae60;">🚀 DEPLOY & PLAY</button>
+            <a href="/community-levels" class="menu-btn" style="background: #f39c12; color: #000; text-decoration: none;">🏆 COMMUNITY LEVELS</a>
             <a href="/levels" class="menu-btn logout-btn" style="text-decoration: none;">BACK TO LEVELS</a>
         </div>
     </main>
@@ -141,7 +151,11 @@
                 y: clickY,
                 width: preset.width,
                 height: preset.height,
-                // Normalized relative coordinates for Matter.js runtime
+                canvasWidth: rect.width,
+                canvasGroundY: groundY,
+                // Exact pixel offset from the builder ground floor to block center
+                offsetFromGround: Math.max(preset.height / 2, groundY - clickY),
+                // Normalized relative coordinates for fallback
                 relX: clickX / rect.width,
                 relY: (groundY - clickY) / (rect.height - 40)
             };
@@ -220,10 +234,12 @@
             deployBtn.textContent = 'DEPLOYING...';
 
             try {
+                const titleInput = document.getElementById('levelTitleInput');
+                const customTitle = titleInput ? titleInput.value.trim() : '';
                 const res = await fetch('/deploy-level', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ blocks: placedBlocks })
+                    body: JSON.stringify({ blocks: placedBlocks, title: customTitle })
                 });
 
                 const data = await res.json();

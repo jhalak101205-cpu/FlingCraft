@@ -2,7 +2,7 @@
 // Runs physics simulation for user-created custom levels with TNT mechanics.
 
 import { initLevelCompletePopup } from "./logic/popup.js";
-import { addScore, resetScore, saveScoreToDatabase } from "./logic/score.js";
+import { addScore, getScore, resetScore, saveScoreToDatabase } from "./logic/score.js";
 
 // 1) Matter.js modules
 const Engine = Matter.Engine;
@@ -159,24 +159,43 @@ const towerTargetCenterX = window.innerWidth * 0.72;
 const groundY = window.innerHeight - 60;
 
 if (Array.isArray(customData) && customData.length > 0) {
-  // Find bounding box in relative coordinates to center properly
-  let avgRelX = customData.reduce((acc, b) => acc + (b.relX || 0.5), 0) / customData.length;
+  // Use exact pixel offsets from the builder canvas so 1:1 block dimensions stack cleanly without vertical stretching!
+  const hasPixelCoords = customData.some(b => typeof b.x === "number");
+  const avgX = hasPixelCoords
+    ? customData.reduce((acc, b) => acc + b.x, 0) / customData.length
+    : 0;
+  const avgRelX = customData.reduce((acc, b) => acc + (b.relX || 0.5), 0) / customData.length;
 
   customData.forEach(b => {
-    // Offset X relative to average center
-    const posX = towerTargetCenterX + ((b.relX || 0.5) - avgRelX) * 450;
-    // Offset Y upward from ground
-    const posY = groundY - ((b.relY || 0) * 320) - (b.height / 2) - 10;
+    const bw = b.width || (b.type === "tnt" ? 45 : 40);
+    const bh = b.height || (b.type === "tnt" ? 45 : 20);
+
+    // Preserve exact horizontal distance between blocks as placed in builder
+    const posX = hasPixelCoords
+      ? towerTargetCenterX + (b.x - avgX)
+      : towerTargetCenterX + ((b.relX || 0.5) - avgRelX) * 450;
+
+    // Preserve exact vertical height above ground floor
+    let offsetFromGround;
+    if (typeof b.offsetFromGround === "number") {
+      offsetFromGround = b.offsetFromGround;
+    } else if (typeof b.canvasGroundY === "number" && typeof b.y === "number") {
+      offsetFromGround = Math.max(bh / 2, b.canvasGroundY - b.y);
+    } else {
+      offsetFromGround = Math.max(bh / 2, (b.relY || 0) * 260);
+    }
+
+    const posY = groundY - offsetFromGround;
 
     let body;
     if (b.type === "tnt") {
-      body = Bodies.rectangle(posX, posY, b.width || 45, b.height || 45, {
+      body = Bodies.rectangle(posX, posY, bw, bh, {
         ...tntStyle,
         label: "TNT"
       });
       tntBodies.add(body);
     } else {
-      body = Bodies.rectangle(posX, posY, b.width || 40, b.height || 20, {
+      body = Bodies.rectangle(posX, posY, bw, bh, {
         ...woodStyle,
         label: "WOOD"
       });
@@ -185,10 +204,10 @@ if (Array.isArray(customData) && customData.length > 0) {
   });
 } else {
   // Fallback if empty: spawn a simple starter wood + TNT tower
-  const b1 = Bodies.rectangle(towerTargetCenterX - 40, groundY - 50, 20, 90, woodStyle);
-  const b2 = Bodies.rectangle(towerTargetCenterX + 40, groundY - 50, 20, 90, woodStyle);
-  const tnt = Bodies.rectangle(towerTargetCenterX, groundY - 30, 45, 45, { ...tntStyle, label: "TNT" });
-  const b3 = Bodies.rectangle(towerTargetCenterX, groundY - 110, 120, 20, woodStyle);
+  const b1 = Bodies.rectangle(towerTargetCenterX - 40, groundY - 45, 20, 90, woodStyle);
+  const b2 = Bodies.rectangle(towerTargetCenterX + 40, groundY - 45, 20, 90, woodStyle);
+  const tnt = Bodies.rectangle(towerTargetCenterX, groundY - 22.5, 45, 45, { ...tntStyle, label: "TNT" });
+  const b3 = Bodies.rectangle(towerTargetCenterX, groundY - 100, 120, 20, woodStyle);
   customBodies.push(b1, b2, tnt, b3);
   tntBodies.add(tnt);
 }
@@ -250,8 +269,10 @@ function explodeTNT(tntBody) {
   }, 50);
 }
 
-// Collision listener for TNT impacts
+// Collision listener for TNT impacts (armed ONLY after the player launches the bird!)
 Events.on(engine, "collisionStart", function (event) {
+  if (!birdWasLaunched) return;
+
   const pairs = event.pairs;
   for (let i = 0; i < pairs.length; i++) {
     const { bodyA, bodyB } = pairs[i];
@@ -260,8 +281,13 @@ Events.on(engine, "collisionStart", function (event) {
       const tnt = tntBodies.has(bodyA) ? bodyA : bodyB;
       const other = tnt === bodyA ? bodyB : bodyA;
 
-      // Explode if hit by bird or high-speed collision
-      if (other === bird || other.speed > 1.5 || tnt.speed > 1.5) {
+      // Relative impact velocity between the two colliding bodies
+      const relVx = (tnt.velocity?.x || 0) - (other.velocity?.x || 0);
+      const relVy = (tnt.velocity?.y || 0) - (other.velocity?.y || 0);
+      const impactSpeed = Math.sqrt(relVx * relVx + relVy * relVy);
+
+      // Explode if hit directly by the bird or a strong impact from falling blocks
+      if (other === bird || impactSpeed > 2.2) {
         explodeTNT(tnt);
       }
     }
@@ -329,40 +355,162 @@ Events.on(render, "afterRender", function () {
   }
 });
 
-// 12) Popup Controller & Win Condition
+// 12) Popup Controller, Rating System & Win Condition
 const popupController = initLevelCompletePopup({
-  nextLevelUrl: "/builder"
+  nextLevelUrl: "/community-levels"
 });
 resetScore();
 
+let levelMeta = { levelId: "", levelName: "CUSTOM LEVEL", creatorName: "HERO" };
+try {
+  const metaEl = document.getElementById("custom-level-meta");
+  if (metaEl && metaEl.textContent) {
+    levelMeta = JSON.parse(metaEl.textContent);
+  }
+} catch (e) {
+  console.error("Failed to parse custom level meta:", e);
+}
+
+// Setup Star & Difficulty Rating Widget inside the Victory Popup
+const ratingWidget = document.getElementById("customRatingWidget");
+const starBtns = document.querySelectorAll(".star-pick-btn");
+const diffBtns = document.querySelectorAll(".diff-pick-btn");
+const submitRatingBtn = document.getElementById("submitRatingBtn");
+const ratingFeedbackMsg = document.getElementById("ratingFeedbackMsg");
+
+let selectedStars = 5;
+let selectedDifficulty = 3;
+
+function renderSelectedStars(count) {
+  starBtns.forEach(btn => {
+    const s = Number(btn.dataset.star);
+    btn.classList.toggle("active", s <= count);
+  });
+}
+renderSelectedStars(selectedStars);
+
+starBtns.forEach(btn => {
+  btn.addEventListener("click", () => {
+    selectedStars = Number(btn.dataset.star);
+    renderSelectedStars(selectedStars);
+  });
+});
+
+diffBtns.forEach(btn => {
+  btn.addEventListener("click", () => {
+    diffBtns.forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    selectedDifficulty = Number(btn.dataset.diff);
+  });
+});
+
+if (submitRatingBtn) {
+  submitRatingBtn.addEventListener("click", async () => {
+    if (!levelMeta.levelId) {
+      window.location.href = "/community-levels";
+      return;
+    }
+    submitRatingBtn.disabled = true;
+    submitRatingBtn.textContent = "SAVING RATING...";
+    try {
+      await fetch("/rate-custom-level", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          levelId: levelMeta.levelId,
+          stars: selectedStars,
+          difficulty: selectedDifficulty,
+          cleared: true
+        })
+      });
+      if (ratingFeedbackMsg) ratingFeedbackMsg.style.display = "block";
+      submitRatingBtn.textContent = "⭐ RATED!";
+      setTimeout(() => {
+        window.location.href = "/community-levels";
+      }, 900);
+    } catch (err) {
+      console.error("Failed to submit rating:", err);
+      window.location.href = "/community-levels";
+    }
+  });
+}
+
+const initialBlockY = new Map();
+setTimeout(() => {
+  customBodies.forEach(block => {
+    if (block.position) {
+      initialBlockY.set(block.id, block.position.y);
+    }
+  });
+}, 600);
+
 let fallenBlocks = new Set();
 let victoryTriggered = false;
+let launchTime = 0;
 
 Events.on(engine, "afterUpdate", function () {
   if (!birdWasLaunched || victoryTriggered) return;
 
-  // Check fallen blocks
-  let fallenCount = 0;
+  if (!launchTime) {
+    launchTime = Date.now();
+  }
+
+  // Check fallen or exploded blocks
+  let destroyedCount = explodedTNTs.size;
   customBodies.forEach(block => {
-    if (block.position && block.position.y > window.innerHeight - 120) {
-      fallenCount++;
-      if (!fallenBlocks.has(block.id)) {
-        fallenBlocks.add(block.id);
-        addScore(20);
+    if (explodedTNTs.has(block)) return;
+    if (block.position) {
+      const startY = initialBlockY.get(block.id) ?? block.position.y;
+      const dropped = block.position.y - startY;
+      const tipped = Math.abs(block.angle) > 0.45;
+
+      if (dropped > 25 || tipped) {
+        destroyedCount++;
+        if (!fallenBlocks.has(block.id)) {
+          fallenBlocks.add(block.id);
+          addScore(50);
+        }
       }
     }
   });
 
-  const allFallen = fallenCount >= Math.max(1, customBodies.length - 1);
-  const birdStill = bird.speed < 0.25;
+  const allFallen = destroyedCount >= Math.max(1, Math.ceil(customBodies.length * 0.6));
+  const birdOffScreen =
+    bird.position.x > window.innerWidth + 100 ||
+    bird.position.x < -100 ||
+    bird.position.y > window.innerHeight + 100;
+  const birdStill = (bird.speed < 0.25 && Date.now() - launchTime > 1200) || birdOffScreen;
+  const timedOut = Date.now() - launchTime > 6500;
 
-  if (allFallen || (birdStill && fallenCount > 0)) {
+  if (allFallen || birdStill || timedOut) {
     victoryTriggered = true;
-    addScore(500);
-    saveScoreToDatabase(1);
 
-    setTimeout(() => {
-      popupController.showWinPopup();
-    }, 1000);
+    if (allFallen || destroyedCount > 0) {
+      addScore(350);
+      saveScoreToDatabase(1, true);
+      if (ratingWidget) ratingWidget.style.display = "flex";
+      setTimeout(() => {
+        popupController.showWinPopup({
+          score: getScore(),
+          targetScore: 200
+        });
+      }, 900);
+    } else {
+      if (ratingWidget) ratingWidget.style.display = "none";
+      // Record failed attempt so difficulty / clear-rate metrics update for "HARDEST" tag
+      if (levelMeta.levelId) {
+        fetch("/rate-custom-level", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ levelId: levelMeta.levelId, cleared: false })
+        }).catch(() => {});
+      }
+      setTimeout(() => {
+        popupController.showRetryPopup({
+          score: getScore(),
+          targetScore: 200
+        });
+      }, 900);
+    }
   }
 });

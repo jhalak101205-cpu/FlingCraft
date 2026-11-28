@@ -3,24 +3,24 @@
 <!-- GAME HUD (Heads-Up Display) -->
 <nav class="game-hud">
     <div class="hud-item level-display">
-        <span class="label">MISSION</span>
-        <span class="value level-number">CUSTOM LEVEL</span>
+        <span class="label">STRONGHOLD</span>
+        <span class="value level-number"><%= levelName || 'CUSTOM LEVEL' %></span>
     </div>
-    
+
     <div class="hud-item score-display">
         <span class="label">SCORE</span>
         <span class="value score-value">0</span>
     </div>
 
     <div class="hud-item player-display">
-        <span class="label">PLAYER</span>
-        <span class="value user-name"><%= (user && (user.name || user.username)) ? (user.name || user.username) : 'HERO' %></span>
+        <span class="label">CREATOR</span>
+        <span class="value user-name"><%= creatorName || 'HERO' %></span>
     </div>
 </nav>
 
-<!-- Level Complete Popup -->
+<!-- Level Complete Popup with Community Rating Box -->
 <section class="level-complete-overlay" aria-live="polite">
-  <div class="level-complete-popup">
+  <div class="level-complete-popup" style="padding: 28px 24px;">
     <!-- Corner rivets for retro look -->
     <div class="corner-nail top-left"></div>
     <div class="corner-nail top-right"></div>
@@ -28,18 +28,54 @@
     <div class="corner-nail bottom-right"></div>
 
     <p class="popup-kicker">Victory</p>
-    <h1 class="popup-title">CUSTOM LEVEL CLEARED</h1>
-    <p class="popup-subtitle">
-      Awesome shot! You destroyed your custom stronghold!
+    <h1 class="popup-title" style="font-size: clamp(1.8rem, 5vw, 2.8rem);">CUSTOM LEVEL CLEARED</h1>
+    <p class="popup-subtitle" style="margin: 14px 0 18px;">
+      Awesome shot! You destroyed <%= creatorName || 'this' %>'s stronghold!
     </p>
 
-    <div class="popup-actions">
-      <a href="/builder" class="game-btn game-btn-next" style="text-decoration: none; text-align: center; display: inline-block;">BUILD AGAIN</a>
-      <button class="game-btn game-btn-restart" type="button">RETRY</button>
+    <!-- Interactive Rating Prompt (shown on Win!) -->
+    <div id="customRatingWidget" class="custom-rating-widget">
+      <div class="rating-widget-title">⭐ RATE THIS LEVEL & DIFFICULTY</div>
+
+      <!-- 1-5 Star Rating -->
+      <div class="rating-row">
+        <span class="rating-row-label">FUN / QUALITY:</span>
+        <div class="star-picker" id="starPicker">
+          <button type="button" class="star-pick-btn" data-star="1">★</button>
+          <button type="button" class="star-pick-btn" data-star="2">★</button>
+          <button type="button" class="star-pick-btn" data-star="3">★</button>
+          <button type="button" class="star-pick-btn" data-star="4">★</button>
+          <button type="button" class="star-pick-btn" data-star="5">★</button>
+        </div>
+      </div>
+
+      <!-- Difficulty Vote (drives Hardest / Easy tags) -->
+      <div class="rating-row">
+        <span class="rating-row-label">DIFFICULTY:</span>
+        <div class="diff-picker" id="diffPicker">
+          <button type="button" class="diff-pick-btn" data-diff="1">EASY</button>
+          <button type="button" class="diff-pick-btn active" data-diff="3">MEDIUM</button>
+          <button type="button" class="diff-pick-btn" data-diff="4">HARD</button>
+          <button type="button" class="diff-pick-btn" data-diff="5">💀 BRUTAL</button>
+        </div>
+      </div>
+
+      <button type="button" id="submitRatingBtn" class="menu-btn play-btn" style="padding: 8px 18px; font-size: 0.85rem; margin-top: 6px; background: #27ae60;">
+        ✅ SUBMIT RATING & VIEW COMMUNITY
+      </button>
+      <div id="ratingFeedbackMsg" style="display: none; font-family: 'Courier Prime', monospace; font-weight: 700; color: #ffeb3b; margin-top: 6px; font-size: 0.85rem;">
+        Thanks for rating! Redirecting to Community Levels...
+      </div>
+    </div>
+
+    <div class="popup-actions" style="margin-top: 14px;">
+      <a href="/community-levels" class="game-btn game-btn-next" style="text-decoration: none; text-align: center; display: inline-block; padding: 14px; font-size: 0.88rem;">🌐 COMMUNITY LEVELS</a>
+      <a href="/builder" class="game-btn" style="text-decoration: none; text-align: center; display: inline-block; background: #2980b9; box-shadow: 0 8px 0 #000; padding: 14px; font-size: 0.88rem;">🛠️ BUILD LEVEL</a>
+      <button class="game-btn game-btn-restart" type="button" style="padding: 14px; font-size: 0.88rem;">RETRY</button>
     </div>
 
     <!-- Final Score Display inside the popup -->
-    <div class="popup-final-score">
+    <div class="popup-final-score" style="margin-top: 14px; padding-top: 12px; font-size: 1.4rem;">
         SCORE: <span class="popup-score-value">0</span>
     </div>
   </div>
@@ -55,26 +91,27 @@
 
     <div class="back-confirm-kicker">Navigation</div>
     <h2 class="back-confirm-title">LEAVE LEVEL?</h2>
-    <p class="back-confirm-message">Return to the level builder or level select?</p>
+    <p class="back-confirm-message">Return to community levels or the level builder?</p>
 
     <div class="back-confirm-actions">
-      <button class="back-home-btn" type="button" id="backToBuilderBtn">BUILDER</button>
+      <button class="back-home-btn" type="button" id="backToCommunityBtn">COMMUNITY</button>
       <button class="back-cancel-btn" type="button">CANCEL</button>
     </div>
   </div>
 </section>
 
-<!-- Data bridge for custom block layout -->
+<!-- Data bridge for custom block layout & level ID -->
 <script id="custom-blocks-data" type="application/json"><%- JSON.stringify(customBlocks || []) %></script>
+<script id="custom-level-meta" type="application/json"><%- JSON.stringify({ levelId: locals.levelId || '', levelName: locals.levelName || 'CUSTOM LEVEL', creatorName: locals.creatorName || 'HERO' }) %></script>
 
 <script type="module">
   import { initBackButtonConfirmation } from "/logic/backPopup.js";
-  initBackButtonConfirmation({ homeUrl: "/levels" });
+  initBackButtonConfirmation({ homeUrl: "/community-levels" });
 
-  const builderBtn = document.getElementById("backToBuilderBtn");
-  if (builderBtn) {
-    builderBtn.addEventListener("click", () => {
-      window.location.href = "/builder";
+  const commBtn = document.getElementById("backToCommunityBtn");
+  if (commBtn) {
+    commBtn.addEventListener("click", () => {
+      window.location.href = "/community-levels";
     });
   }
 </script>
