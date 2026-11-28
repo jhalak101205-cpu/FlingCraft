@@ -9,39 +9,38 @@
  * @param {boolean} isLoginMode
  */
 export function validateForm(username, email, password, isLoginMode = false) {
+    const cleanUser = (username || "").trim();
+    const cleanEmail = (email || "").trim();
+
     if (isLoginMode) {
         // In login mode, username field holds either username or email
-        if (!username || !password) {
-            alert("Please enter your username/email and password!");
-            return false;
+        if (!cleanUser || !password) {
+            return { valid: false, message: "Please enter your username/email and password." };
         }
-        if (password.length < 6) {
-            alert("Password must be at least 6 characters!");
-            return false;
-        }
-        return true;
+        return { valid: true };
     }
 
     // Register mode validation
-    if (!username || !email || !password) {
-        alert("Please fill in all fields!");
-        return false;
+    if (!cleanUser || !cleanEmail || !password) {
+        return { valid: false, message: "Please fill in all fields." };
+    }
+
+    if (cleanUser.length < 3 || cleanUser.length > 24) {
+        return { valid: false, message: "Username must be between 3 and 24 characters." };
     }
 
     // Email Format Check
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email.trim())) {
-        alert("Please enter a valid email address!");
-        return false;
+    if (!emailRegex.test(cleanEmail)) {
+        return { valid: false, message: "Please enter a valid email address." };
     }
 
     // Password Length Check
     if (password.length < 6) {
-        alert("Password must be at least 6 characters!");
-        return false;
+        return { valid: false, message: "Password must be at least 6 characters." };
     }
 
-    return true;
+    return { valid: true };
 }
 
 export function logout() {

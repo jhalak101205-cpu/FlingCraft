@@ -1,5 +1,8 @@
 node_modules/
 .env
 .env.*
+!.env.example
+.local-users.json
+.local-custom-levels.json
 .DS_Store
 *.log

@@ -21,34 +21,36 @@
 
         <!-- Flash Messages -->
         <% if(success_msg && success_msg.length > 0) { %>
-            <div class="alert alert-success"><%= success_msg %></div>
+            <div class="alert alert-success" id="serverSuccessAlert"><%= success_msg %></div>
         <% } %>
         <% if(error_msg && error_msg.length > 0) { %>
-            <div class="alert alert-error"><%= error_msg %></div>
+            <div class="alert alert-error" id="serverErrorAlert"><%= error_msg %></div>
         <% } %>
+        <div class="alert alert-error" id="clientErrorAlert" style="display: none;"></div>
 
         <!-- The form now properly sends data to the Backend -->
-        <form class="auth-form" id="authForm" action="/login" method="POST">
+        <form class="auth-form" id="authForm" action="<%= (locals.mode === 'register') ? '/register' : '/login' %>" method="POST" novalidate>
 
             <div class="input-group" id="usernameGroup">
-                <label id="usernameLabel">USERNAME OR EMAIL</label>
-                <input type="text" name="username" id="username" placeholder="HeroBird or bird@nest.com" required autocomplete="username">
+                <label id="usernameLabel"><%= (locals.mode === 'register') ? 'USERNAME' : 'USERNAME OR EMAIL' %></label>
+                <input type="text" name="username" id="username" placeholder="<%= (locals.mode === 'register') ? 'HeroBird' : 'HeroBird or bird@nest.com' %>" value="<%= locals.formData && locals.formData.username ? locals.formData.username : '' %>" required autocomplete="username">
             </div>
 
-            <div class="input-group" id="emailGroup" style="display: none;">
+            <div class="input-group" id="emailGroup" style="display: <%= (locals.mode === 'register') ? 'flex' : 'none' %>;">
                 <label>EMAIL</label>
-                <input type="email" name="email" id="email" placeholder="bird@nest.com" autocomplete="email">
+                <input type="email" name="email" id="email" placeholder="bird@nest.com" value="<%= locals.formData && locals.formData.email ? locals.formData.email : '' %>" <%= (locals.mode === 'register') ? 'required' : '' %> autocomplete="email">
             </div>
 
             <div class="input-group">
                 <label>PASSWORD</label>
-                <input type="password" name="password" id="password" placeholder="••••••••" required autocomplete="current-password">
+                <input type="password" name="password" id="password" placeholder="••••••••" required autocomplete="<%= (locals.mode === 'register') ? 'new-password' : 'current-password' %>">
             </div>
 
             <div class="menu-actions">
                 <!-- Main Submit Button -->
-                <button type="submit" class="menu-btn play-btn" id="submitBtn">CONTINUE</button>
+                <button type="submit" class="menu-btn play-btn" id="submitBtn"><%= (locals.mode === 'register') ? 'SIGN UP' : 'CONTINUE' %></button>
 
+                <% if (locals.googleEnabled) { %>
                 <!-- Google Login: Triggers Passport.js Google Strategy -->
                 <a href="/auth/google" class="google-btn">
                     <svg width="20" height="20" viewBox="0 0 24 24" style="margin-right: 8px; vertical-align: middle;">
@@ -59,10 +61,11 @@
                     </svg>
                     SIGN IN WITH GOOGLE
                 </a>
+                <% } %>
 
                 <p class="toggle-text">
-                    <span id="toggleMsg">Need account?</span>
-                    <button type="button" id="toggleBtn" class="link-btn">REGISTER</button>
+                    <span id="toggleMsg"><%= (locals.mode === 'register') ? 'Have account?' : 'Need account?' %></span>
+                    <button type="button" id="toggleBtn" class="link-btn"><%= (locals.mode === 'register') ? 'LOGIN' : 'REGISTER' %></button>
                 </p>
             </div>
         </form>
@@ -70,6 +73,9 @@
 
     <script type="module">
         import { validateForm } from "/logic/auth.js";
+
+        // Clear stale localStorage on login page load
+        localStorage.removeItem("gameUser");
 
         const form = document.getElementById("authForm");
         const title = document.getElementById("authTitle");
@@ -82,12 +88,15 @@
         const emailGroup = document.getElementById("emailGroup");
         const emailInput = document.getElementById("email");
         const passwordInput = document.getElementById("password");
+        const clientErrorAlert = document.getElementById("clientErrorAlert");
+        const serverErrorAlert = document.getElementById("serverErrorAlert");
 
-        let isLoginMode = true;
+        const urlParams = new URLSearchParams(window.location.search);
+        const initialMode = "<%= locals.mode || '' %>" || urlParams.get("mode");
+        let isLoginMode = initialMode !== "register";
 
-        // Toggle between Login and Register
-        toggleBtn.addEventListener("click", () => {
-            isLoginMode = !isLoginMode;
+        function applyModeUI() {
+            if (clientErrorAlert) clientErrorAlert.style.display = "none";
             if (isLoginMode) {
                 title.textContent = "LOGIN";
                 subtitle.textContent = "Enter credentials";
@@ -108,11 +117,20 @@
                 toggleBtn.textContent = "LOGIN";
                 usernameLabel.textContent = "USERNAME";
                 usernameInput.placeholder = "HeroBird";
-                emailGroup.style.display = "block";
+                emailGroup.style.display = "flex";
                 emailInput.required = true;
                 passwordInput.autocomplete = "new-password";
                 form.action = "/register";
             }
+        }
+
+        applyModeUI();
+
+        // Toggle between Login and Register
+        toggleBtn.addEventListener("click", () => {
+            isLoginMode = !isLoginMode;
+            if (serverErrorAlert) serverErrorAlert.style.display = "none";
+            applyModeUI();
         });
 
         form.addEventListener("submit", (e) => {
@@ -120,8 +138,12 @@
             const email = emailInput.value;
             const pass = passwordInput.value;
 
-            if (!validateForm(user, email, pass, isLoginMode)) {
+            const result = validateForm(user, email, pass, isLoginMode);
+            if (!result.valid) {
                 e.preventDefault();
+                if (serverErrorAlert) serverErrorAlert.style.display = "none";
+                clientErrorAlert.textContent = result.message;
+                clientErrorAlert.style.display = "block";
             }
         });
     </script>
