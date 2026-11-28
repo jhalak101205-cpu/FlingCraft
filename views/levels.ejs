@@ -25,6 +25,32 @@
             <p class="arcade-subtitle">PLAYER: <span style="color: #ffeb3b;"><%= (user && (user.name || user.username)) ? (user.name || user.username) : 'HERO' %></span></p>
         </header>
 
+        <% if(locals.success_msg && locals.success_msg.length > 0) { %>
+            <div class="alert alert-success" id="welcomeFlash" style="margin: 8px 0 4px; padding: 7px 12px; font-size: 0.85rem; transition: opacity 0.4s ease;"><%= success_msg %></div>
+            <script>
+                setTimeout(() => {
+                    const el = document.getElementById('welcomeFlash');
+                    if (el) {
+                        el.style.opacity = '0';
+                        setTimeout(() => el.remove(), 400);
+                    }
+                }, 3000);
+            </script>
+        <% } %>
+
+        <!-- Server-to-Client Data Bridge -->
+        <script id="user-data" type="application/json"><%- JSON.stringify(locals.user || null) %></script>
+        <script type="module">
+            try {
+                const userData = JSON.parse(document.getElementById('user-data').textContent);
+                if (userData) {
+                    localStorage.setItem("gameUser", JSON.stringify(userData));
+                }
+            } catch (e) {
+                console.error("Failed to sync user data:", e);
+            }
+        </script>
+
         <!-- Progress Tracker Bar -->
         <% 
             const totalStarsEarned = levels.reduce((acc, lvl) => acc + (lvl.stars || 0), 0);
@@ -74,9 +100,15 @@
         </div>
 
         <!-- Actions Footer -->
-        <div class="levels-bottom-actions" style="display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%;">
-            <a href="/builder" class="menu-btn play-btn" style="width: 100%; max-width: 320px; padding: 14px 20px; font-size: 1.05rem; text-decoration: none; background: #e67e22; border-color: #000;">🛠️ CREATE YOUR LEVEL</a>
-            <a href="/logout" class="menu-btn logout-btn" style="max-width: 180px; padding: 10px 16px; font-size: 0.85rem; text-decoration: none;">LOGOUT</a>
+        <div class="levels-bottom-actions" style="display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%;">
+            <div style="display: flex; gap: 10px; justify-content: center; width: 100%; max-width: 440px; flex-wrap: wrap;">
+                <a href="/builder" class="menu-btn play-btn" style="flex: 1; min-width: 185px; padding: 10px 14px; font-size: 0.88rem; text-decoration: none; background: #e67e22; border-color: #000;">🛠️ CREATE LEVEL</a>
+                <a href="/community-levels" class="menu-btn play-btn" style="flex: 1; min-width: 185px; padding: 10px 14px; font-size: 0.88rem; text-decoration: none; background: #27ae60; border-color: #000;">🌐 COMMUNITY LEVELS</a>
+            </div>
+            <div style="display: flex; gap: 10px; justify-content: center; width: 100%; max-width: 300px;">
+                <a href="/profile" class="menu-btn" style="flex: 1; padding: 8px 14px; font-size: 0.8rem; text-decoration: none; text-align: center;">PROFILE</a>
+                <a href="/logout" class="menu-btn logout-btn" id="levelsLogoutBtn" style="flex: 1; padding: 8px 14px; font-size: 0.8rem; text-decoration: none; text-align: center;">LOGOUT</a>
+            </div>
         </div>
     </main>
 
@@ -84,6 +116,13 @@
     <script type="module">
         import { initSoundSystem } from "/logic/sound.js";
         initSoundSystem();
+
+        const logoutBtn = document.getElementById('levelsLogoutBtn');
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', () => {
+                localStorage.removeItem("gameUser");
+            });
+        }
 
         // Sound on hover for unlocked cards
         document.querySelectorAll('.level-card.unlocked, .level-card.completed').forEach(card => {

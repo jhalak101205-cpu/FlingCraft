@@ -13,20 +13,20 @@ body {
    ================================================== */
 .game-hud {
     position: fixed;
-    top: 20px;
+    top: 16px;
     left: 50%;
     transform: translateX(-50%);
     display: flex;
-    gap: 40px;
+    gap: 18px;
     z-index: 1000;
     pointer-events: none;
 }
 
 .hud-item {
     background: #d35400;
-    border: 4px solid #000;
-    box-shadow: 6px 6px 0 #000;
-    padding: 10px 20px;
+    border: 3.5px solid #000;
+    box-shadow: 5px 5px 0 #000;
+    padding: 8px 16px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -34,15 +34,15 @@ body {
 
 .hud-item .label {
     font-family: 'Courier Prime', monospace;
-    font-size: 0.8rem;
+    font-size: 0.72rem;
     font-weight: 900;
     color: #000;
-    opacity: 0.8;
+    opacity: 0.85;
 }
 
 .hud-item .value {
     font-family: 'Alfa Slab One', cursive;
-    font-size: 1.5rem;
+    font-size: 1.35rem;
     color: #fff;
     -webkit-text-stroke: 1px #000;
 }
@@ -210,84 +210,92 @@ body {
     display: grid;
     place-items: center;
     min-height: 100vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 15px 10px;
+    box-sizing: border-box;
 }
 
 .menu-container {
-    width: min(90vw, 500px);
+    width: min(92vw, 480px);
     background: #d35400;
-    border: 8px solid #000;
-    box-shadow: 15px 15px 0 rgba(0, 0, 0, 0.5);
-    padding: 60px 40px;
+    border: 6px solid #000;
+    box-shadow: 12px 12px 0 rgba(0, 0, 0, 0.5);
+    padding: 28px 30px;
     text-align: center;
+    box-sizing: border-box;
     animation: arcadeBounce 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
 /* Compact version for Login/Auth pages to avoid overflow */
 .menu-container.compact {
-    padding: 30px 40px;
-    margin: 5px 0;
+    padding: 22px 28px;
+    margin: 0 auto;
 }
 
 .arcade-title {
     font-family: 'Alfa Slab One', cursive;
-    font-size: clamp(2.5rem, 8vw, 3.5rem);
+    font-size: clamp(2rem, 6vw, 3rem);
     color: #ffeb3b;
-    -webkit-text-stroke: 3px #000;
-    text-shadow: 6px 6px 0 #d35400, 10px 10px 0 #000;
+    -webkit-text-stroke: 2.5px #000;
+    text-shadow: 5px 5px 0 #d35400, 8px 8px 0 #000;
     margin: 0;
     line-height: 1;
 }
 
-.arcade-title.smaller {
-    font-size: 2.2rem;
+.arcade-title.smaller,
+.arcade-title.small {
+    font-size: clamp(1.6rem, 4.5vw, 2rem);
     -webkit-text-stroke: 2px #000;
 }
 
 .arcade-subtitle {
     font-family: 'Courier Prime', monospace;
-    font-size: 1.1rem;
+    font-size: 0.95rem;
     font-weight: 700;
     text-transform: uppercase;
     color: #fff;
-    margin-top: 10px;
+    margin-top: 6px;
+    margin-bottom: 0;
     letter-spacing: 0.1em;
 }
 
 .menu-actions {
-    margin-top: 50px;
+    margin-top: 22px;
     display: flex;
     flex-direction: column;
-    gap: 15px;
+    gap: 12px;
 }
 
 .menu-btn {
     font-family: 'Alfa Slab One', cursive;
-    font-size: 1.2rem;
-    padding: 18px;
+    font-size: 1.05rem;
+    padding: 12px 16px;
     background: #fff;
-    border: 5px solid #000;
+    border: 4px solid #000;
     cursor: pointer;
     transition: all 0.1s;
-    box-shadow: 0 8px 0 #000;
+    box-shadow: 0 6px 0 #000;
     text-decoration: none;
     color: #000;
+    box-sizing: border-box;
 }
 
 .menu-btn:hover {
-    transform: translateY(-4px);
+    transform: translateY(-3px);
     background: #ffeb3b;
-    box-shadow: 0 12px 0 #000;
+    box-shadow: 0 9px 0 #000;
 }
 
 .menu-btn:active {
-    transform: translateY(4px);
-    box-shadow: 0 4px 0 #000;
+    transform: translateY(3px);
+    box-shadow: 0 3px 0 #000;
 }
 
 .play-btn {
     background: #ffa502;
     color: #fff;
-    font-size: 1.8rem;
+    font-size: 1.35rem;
     -webkit-text-stroke: 1px #000;
 }
 
@@ -439,13 +447,14 @@ body {
 
 /* Alert Messages */
 .alert {
-    padding: 15px;
-    margin-bottom: 20px;
-    border: 4px solid #000;
+    padding: 10px 14px;
+    margin: 10px 0;
+    border: 3px solid #000;
     font-family: 'Courier Prime', monospace;
+    font-size: 0.9rem;
     font-weight: 700;
     text-align: center;
-    box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.3);
+    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.3);
 }
 
 .alert-success {
@@ -464,10 +473,9 @@ body {
 .auth-form {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    /* Tighter gap for better layout */
+    gap: 10px;
     text-align: left;
-    margin-top: 20px;
+    margin-top: 14px;
 }
 
 .google-btn {
@@ -477,13 +485,15 @@ body {
     gap: 10px;
     background: #fff;
     border: 4px solid #000;
-    padding: 12px;
+    padding: 10px;
     font-family: 'Alfa Slab One', cursive;
-    font-size: 0.9rem;
+    font-size: 0.85rem;
     cursor: pointer;
-    box-shadow: 0 6px 0 #000;
+    box-shadow: 0 5px 0 #000;
     transition: 0.1s;
-    margin-top: 5px;
+    margin-top: 2px;
+    color: #000;
+    text-decoration: none;
 }
 
 .google-btn img {
@@ -494,11 +504,11 @@ body {
 .google-btn:hover {
     background: #f1f1f1;
     transform: translateY(-2px);
-    box-shadow: 0 8px 0 #000;
+    box-shadow: 0 7px 0 #000;
 }
 
 .google-btn:active {
-    transform: translateY(4px);
+    transform: translateY(3px);
     box-shadow: 0 2px 0 #000;
 }
 
@@ -510,21 +520,21 @@ body {
 .input-group {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 4px;
 }
 
 .input-group label {
     font-family: 'Alfa Slab One', cursive;
-    font-size: 0.8rem;
+    font-size: 0.75rem;
     color: #ffd59a;
 }
 
 .input-group input {
-    padding: 15px;
+    padding: 11px 13px;
     background: #fff;
-    border: 4px solid #000;
+    border: 3px solid #000;
     font-family: 'Courier Prime', monospace;
-    font-size: 1.1rem;
+    font-size: 1rem;
     outline: none;
 }
 
@@ -537,7 +547,8 @@ body {
     font-family: 'Courier Prime', monospace;
     font-size: 0.9rem;
     color: #fff;
-    margin: 15px 0;
+    margin: 6px 0 0;
+    text-align: center;
 }
 
 .link-btn {
@@ -562,15 +573,16 @@ body {
 .stats-box {
     background: rgba(0, 0, 0, 0.4);
     border: 4px solid #000;
-    padding: 25px;
-    margin: 30px 0;
+    padding: 16px 20px;
+    margin: 16px 0;
 }
 
 .stat-line {
     display: flex;
     justify-content: space-between;
-    padding: 10px 0;
+    padding: 7px 0;
     border-bottom: 1px dashed rgba(255, 255, 255, 0.2);
+    font-size: 0.9rem;
 }
 
 .stat-label {
@@ -658,21 +670,21 @@ body {
    ================================================== */
 
 .menu-container.levels-panel {
-    width: min(94vw, 680px);
-    padding: 35px 30px;
-    margin: 20px auto;
+    width: min(92vw, 600px);
+    padding: 20px 24px;
+    margin: 0 auto;
     position: relative;
 }
 
 /* Progress Tracker */
 .level-progress-tracker {
     background: rgba(0, 0, 0, 0.45);
-    border: 4px solid #000;
-    padding: 12px 20px;
-    margin: 20px 0 25px;
+    border: 3px solid #000;
+    padding: 8px 16px;
+    margin: 12px 0 16px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
 }
 
 .level-progress-stats {
@@ -680,7 +692,7 @@ body {
     justify-content: space-between;
     align-items: center;
     font-family: 'Alfa Slab One', cursive;
-    font-size: 0.9rem;
+    font-size: 0.8rem;
     color: #ffeb3b;
     letter-spacing: 0.05em;
 }
@@ -689,14 +701,14 @@ body {
     color: #ffd54f;
     font-family: 'Courier Prime', monospace;
     font-weight: 700;
-    font-size: 1rem;
+    font-size: 0.9rem;
 }
 
 .level-progress-bar-track {
     width: 100%;
-    height: 14px;
+    height: 10px;
     background: #222;
-    border: 3px solid #000;
+    border: 2px solid #000;
     overflow: hidden;
 }
 
@@ -710,14 +722,14 @@ body {
 .levels-grid {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
-    gap: 16px;
-    margin-bottom: 30px;
+    gap: 12px;
+    margin-bottom: 18px;
 }
 
 @media (max-width: 580px) {
     .levels-grid {
         grid-template-columns: repeat(3, 1fr);
-        gap: 12px;
+        gap: 10px;
     }
 }
 
@@ -735,9 +747,9 @@ body {
     align-items: center;
     justify-content: center;
     aspect-ratio: 1;
-    min-height: 85px;
-    border: 4px solid #000;
-    border-radius: 12px;
+    min-height: 70px;
+    border: 3.5px solid #000;
+    border-radius: 10px;
     text-decoration: none;
     cursor: pointer;
     user-select: none;
@@ -807,7 +819,7 @@ body {
 /* Card Typography & Icons */
 .level-num {
     font-family: 'Alfa Slab One', cursive;
-    font-size: 1.8rem;
+    font-size: 1.5rem;
     color: #212121;
     -webkit-text-stroke: 1px rgba(0, 0, 0, 0.15);
     line-height: 1;
@@ -819,7 +831,7 @@ body {
 }
 
 .level-lock-icon {
-    font-size: 1.8rem;
+    font-size: 1.45rem;
     line-height: 1;
     color: #546e7a;
     filter: drop-shadow(0 2px 0 rgba(0,0,0,0.3));
@@ -829,11 +841,11 @@ body {
 .level-stars-container {
     display: flex;
     gap: 3px;
-    margin-top: 6px;
+    margin-top: 4px;
 }
 
 .star-icon {
-    font-size: 0.85rem;
+    font-size: 0.75rem;
     line-height: 1;
     filter: drop-shadow(0 1px 0 rgba(0,0,0,0.5));
 }
@@ -866,7 +878,7 @@ body {
 .levels-bottom-actions {
     display: flex;
     justify-content: center;
-    gap: 15px;
+    gap: 10px;
 }
 
 /* ==================================================
@@ -874,9 +886,9 @@ body {
    ================================================== */
 
 .menu-container.builder-panel {
-    width: min(96vw, 860px);
-    padding: 30px 25px;
-    margin: 15px auto;
+    width: min(94vw, 800px);
+    padding: 18px 22px;
+    margin: 0 auto;
     position: relative;
 }
 
@@ -884,21 +896,21 @@ body {
 .builder-palette {
     display: flex;
     justify-content: center;
-    gap: 12px;
-    margin: 15px 0 20px;
+    gap: 10px;
+    margin: 10px 0 12px;
     flex-wrap: wrap;
 }
 
 .palette-btn {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     background: #ffa502;
-    border: 4px solid #000;
-    box-shadow: 0 6px 0 #000;
-    padding: 10px 16px;
+    border: 3px solid #000;
+    box-shadow: 0 4px 0 #000;
+    padding: 8px 12px;
     font-family: 'Alfa Slab One', cursive;
-    font-size: 0.85rem;
+    font-size: 0.78rem;
     color: #fff;
     cursor: pointer;
     text-transform: uppercase;
@@ -909,14 +921,14 @@ body {
 .palette-btn:hover {
     filter: brightness(1.1);
     transform: translateY(-2px);
-    box-shadow: 0 8px 0 #000;
+    box-shadow: 0 6px 0 #000;
 }
 
 .palette-btn:active,
 .palette-btn.active {
     background: #ff4757;
-    transform: translateY(3px);
-    box-shadow: 0 3px 0 #000;
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #000;
     border-color: #ffeb3b;
 }
 
@@ -938,9 +950,9 @@ body {
 .palette-icon-preview.tnt {
     background: #c0392b;
     color: #ffeb3b;
-    font-size: 0.75rem;
+    font-size: 0.7rem;
     font-weight: bold;
-    padding: 2px 4px;
+    padding: 1px 4px;
     border: 2px solid #fff;
 }
 
@@ -948,17 +960,17 @@ body {
 .builder-canvas-container {
     position: relative;
     width: 100%;
-    height: 380px;
+    height: clamp(230px, 44vh, 330px);
     background:
         linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
         linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px),
         #1c1c1c;
     background-size: 20px 20px;
-    border: 5px solid #000;
+    border: 4px solid #000;
     box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
     overflow: hidden;
     cursor: crosshair;
-    margin-bottom: 20px;
+    margin-bottom: 12px;
 }
 
 .builder-ground-visual {
@@ -993,10 +1005,10 @@ body {
     align-items: center;
     background: rgba(0,0,0,0.4);
     border: 3px solid #000;
-    padding: 8px 16px;
-    margin-bottom: 15px;
+    padding: 6px 12px;
+    margin-bottom: 10px;
     font-family: 'Courier Prime', monospace;
-    font-size: 0.85rem;
+    font-size: 0.78rem;
     color: #ffeb3b;
     font-weight: 700;
 }
@@ -1005,14 +1017,301 @@ body {
 .builder-actions {
     display: flex;
     justify-content: center;
-    gap: 15px;
+    gap: 12px;
     flex-wrap: wrap;
 }
 
 .builder-actions .menu-btn {
     flex: 1;
-    min-width: 180px;
-    max-width: 250px;
-    padding: 14px 20px;
+    min-width: 150px;
+    max-width: 230px;
+    padding: 10px 14px;
+    font-size: 0.85rem;
+}
+
+
+/* ==================================================
+   COMMUNITY LEVELS GALLERY & RATING WIDGET
+   ================================================== */
+.menu-container.community-panel {
+    width: min(95vw, 820px);
+    padding: 18px 22px;
+    margin: 0 auto;
+    position: relative;
+}
+
+.community-filters {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 10px 0 14px;
+}
+
+.filter-chip {
+    font-family: 'Alfa Slab One', cursive;
+    font-size: 0.72rem;
+    padding: 6px 12px;
+    background: rgba(0, 0, 0, 0.45);
+    color: #fff;
+    border: 3px solid #000;
+    box-shadow: 0 3px 0 #000;
+    text-decoration: none;
+    transition: all 0.1s;
+}
+
+.filter-chip:hover {
+    background: #ffa502;
+    color: #000;
+    transform: translateY(-2px);
+}
+
+.filter-chip.active {
+    background: #ffeb3b;
+    color: #000;
+    box-shadow: 0 2px 0 #000;
+    transform: translateY(1px);
+}
+
+.community-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+    gap: 12px;
+    max-height: 52vh;
+    overflow-y: auto;
+    padding: 4px 6px 10px 2px;
+    text-align: left;
+}
+
+.community-empty {
+    grid-column: 1 / -1;
+    background: rgba(0, 0, 0, 0.4);
+    border: 3px dashed rgba(255, 255, 255, 0.3);
+    padding: 28px;
+    text-align: center;
+    font-family: 'Courier Prime', monospace;
+    font-weight: 700;
+}
+
+.community-card {
+    background: linear-gradient(180deg, #2c1810 0%, #1e110b 100%);
+    border: 3.5px solid #000;
+    box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.65);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    transition: transform 0.12s ease;
+}
+
+.community-card:hover {
+    transform: translateY(-3px);
+    border-color: #ffeb3b;
+}
+
+.community-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.level-tag {
+    font-family: 'Alfa Slab One', cursive;
+    font-size: 0.62rem;
+    padding: 3px 7px;
+    border: 2px solid #000;
+    box-shadow: 2px 2px 0 #000;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.tag-best-rated {
+    background: #ffeb3b;
+    color: #000;
+}
+
+.tag-hardest {
+    background: #e74c3c;
+    color: #fff;
+}
+
+.tag-popular {
+    background: #9b59b6;
+    color: #fff;
+}
+
+.tag-tnt {
+    background: #e67e22;
+    color: #000;
+}
+
+.tag-easy {
+    background: #2ecc71;
+    color: #000;
+}
+
+.tag-new {
+    background: #3498db;
+    color: #fff;
+}
+
+.community-level-title {
+    font-family: 'Alfa Slab One', cursive;
+    font-size: 1rem;
+    color: #fff;
+    margin: 2px 0;
+    line-height: 1.2;
+}
+
+.community-creator {
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.78rem;
+    color: #ffccbc;
+    margin: 0;
+    font-weight: 700;
+}
+
+.community-creator span {
+    color: #ffeb3b;
+}
+
+.community-stats-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background: rgba(0, 0, 0, 0.45);
+    border: 2px solid #000;
+    padding: 7px 9px;
+}
+
+.community-rating-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.gold-stars {
     font-size: 0.95rem;
+    letter-spacing: 1px;
+}
+
+.gold-stars .star-on {
+    color: #ffca28;
+    text-shadow: 0 0 4px rgba(255, 202, 40, 0.6);
+}
+
+.gold-stars .star-off {
+    color: rgba(255, 255, 255, 0.2);
+}
+
+.rating-num {
+    font-family: 'Courier Prime', monospace;
+    font-weight: 900;
+    font-size: 0.82rem;
+    color: #fff;
+}
+
+.community-meta-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.meta-pill {
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.08);
+    padding: 2px 6px;
+    color: #ffd59a;
+}
+
+.community-play-btn {
+    width: 100%;
+    text-align: center;
+    padding: 8px 12px;
+    font-size: 0.88rem;
+    margin-top: 2px;
+}
+
+/* Custom Game Victory Rating Widget */
+.custom-rating-widget {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0, 0, 0, 0.48);
+    border: 3.5px solid #000;
+    padding: 12px 16px;
+    width: 100%;
+    max-width: 460px;
+    box-sizing: border-box;
+}
+
+.rating-widget-title {
+    font-family: 'Alfa Slab One', cursive;
+    font-size: 0.85rem;
+    color: #ffeb3b;
+    letter-spacing: 0.05em;
+}
+
+.rating-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.rating-row-label {
+    font-family: 'Courier Prime', monospace;
+    font-weight: 900;
+    font-size: 0.8rem;
+    color: #fff;
+}
+
+.star-picker {
+    display: flex;
+    gap: 4px;
+}
+
+.star-pick-btn {
+    background: none;
+    border: none;
+    font-size: 1.55rem;
+    color: rgba(255, 255, 255, 0.25);
+    cursor: pointer;
+    padding: 0 2px;
+    transition: transform 0.1s, color 0.1s;
+    text-shadow: 2px 2px 0 #000;
+}
+
+.star-pick-btn.active,
+.star-pick-btn:hover {
+    color: #ffeb3b;
+    transform: scale(1.15);
+}
+
+.diff-picker {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+}
+
+.diff-pick-btn {
+    font-family: 'Alfa Slab One', cursive;
+    font-size: 0.65rem;
+    padding: 5px 8px;
+    background: #222;
+    color: #fff;
+    border: 2px solid #000;
+    cursor: pointer;
+}
+
+.diff-pick-btn.active {
+    background: #e74c3c;
+    color: #ffeb3b;
+    border-color: #ffeb3b;
 }
