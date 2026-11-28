@@ -9,7 +9,7 @@
 import createLevel2 from "./levels/level2.js";
 import checkCollapse from "./logic/collapse.js";
 import { initLevelCompletePopup } from "./logic/popup.js";
-import { addScore, resetScore, saveScoreToDatabase } from "./logic/score.js";
+import { addScore, getScore, getTargetScore, resetScore, saveScoreToDatabase, updateScoreUI } from "./logic/score.js";
 
 
 // 1) Pull in only the Matter.js modules we need
@@ -180,62 +180,109 @@ const popupController = initLevelCompletePopup({
 });
 
 // 14.5) SCORE SYSTEM SETUP
+const LEVEL_NUMBER = 2;
 resetScore();
+const targetScore = getTargetScore(LEVEL_NUMBER);
+updateScoreUI(LEVEL_NUMBER);
 
-// Unique Set to avoid double-counting points
-let blocksThatFell = new Set();
+const initialBlockY = new Map();
+setTimeout(() => {
+  for (const block of towerBlocks) {
+    initialBlockY.set(block.id, block.position.y);
+  }
+}, 800);
+
+let blocksHit = new Set();
+let blocksTipped = new Set();
+let blocksFallen = new Set();
+let launchTime = 0;
+
+Events.on(engine, "collisionStart", function (event) {
+  if (!birdWasLaunched || popupShown) return;
+  for (const pair of event.pairs) {
+    const { bodyA, bodyB } = pair;
+    for (const block of towerBlocks) {
+      if (bodyA === block || bodyB === block) {
+        const other = bodyA === block ? bodyB : bodyA;
+        const impactSpeed = Math.max(block.speed || 0, other.speed || 0);
+        if (!blocksHit.has(block.id) && (other === bird || impactSpeed > 1.8)) {
+          blocksHit.add(block.id);
+          addScore(25);
+        }
+      }
+    }
+  }
+});
 
 // 15) GAME WIN/LOSE CONDITIONS
-let popupShown = false; // Flag to ensure we only trigger the popup once.
+let popupShown = false;
 
 Events.on(engine, "afterUpdate", function () {
-    // A. Don't do anything until the player actually launches the bird.
     if (!birdWasLaunched || popupShown) {
         return;
     }
 
-    // B. Check if blocks have fallen
-    let fallenCount = 0;
-    for (let block of towerBlocks) {
-        if (block.position.y > window.innerHeight - 120) {
-            fallenCount++;
+    if (!launchTime) {
+        launchTime = Date.now();
+    }
 
-            // Every block you destroy adds 10 points!
-            if (!blocksThatFell.has(block.id)) {
-                blocksThatFell.add(block.id);
-                addScore(10);
+    let fallenCount = 0;
+    for (const block of towerBlocks) {
+        const startY = initialBlockY.get(block.id) ?? block.position.y;
+        const droppedDistance = block.position.y - startY;
+        const angle = Math.abs(block.angle);
+        const isOnGround = block.position.y > window.innerHeight - 135;
+
+        if (!blocksTipped.has(block.id) && (angle > 0.35 || droppedDistance > 25)) {
+            blocksTipped.add(block.id);
+            addScore(35);
+        }
+
+        if (isOnGround || angle > 0.75 || droppedDistance > 55) {
+            fallenCount++;
+            if (!blocksFallen.has(block.id)) {
+                blocksFallen.add(block.id);
+                addScore(50);
             }
         }
     }
 
-    // Check if the total fallen count is enough for a WIN
-    const towerCollapsed = fallenCount >= towerBlocks.length - 2;
+    const towerCollapsed = fallenCount >= Math.ceil(towerBlocks.length * 0.6);
 
-    // C. Check if the bird has come to a stop.
-    const birdStopped = bird.speed < 0.2;
+    const birdOffScreen =
+        bird.position.x > window.innerWidth + 100 ||
+        bird.position.x < -100 ||
+        bird.position.y > window.innerHeight + 100;
 
-    // --- DECISION TIME ---
+    const allBlocksSettled = towerBlocks.every(b => b.speed < 0.25);
+    const birdSettled = (bird.speed < 0.22 && allBlocksSettled) || birdOffScreen;
+    const timedOut = Date.now() - launchTime > 6500;
 
-    // [WIN]: If the tower collapses, show the victory screen!
-    if (towerCollapsed) {
+    if (towerCollapsed || (birdSettled && Date.now() - launchTime > 1200) || timedOut) {
         popupShown = true;
 
-        // LEVEL 2 BONUS: 500 points for a successful siege!
-        addScore(500);
-        saveScoreToDatabase(2); // Record Level 2 completion!
+        if (towerCollapsed) {
+            addScore(400);
+        }
+
+        const finalScore = getScore();
+        const passed = finalScore >= targetScore && fallenCount >= 4;
+
+        saveScoreToDatabase(LEVEL_NUMBER, passed);
 
         setTimeout(function () {
-            popupController.showWinPopup();
-        }, 1000);
-        return;
-    }
-
-    // Treat the bird stopping as completion as well!
-    if (birdStopped && !towerCollapsed) {
-        popupShown = true;
-        saveScoreToDatabase(2); // Save current score to database
-        setTimeout(function () {
-            popupController.showWinPopup(); // Show completion popup
-        }, 1000);
+            if (passed) {
+                popupController.showWinPopup({
+                    score: finalScore,
+                    targetScore,
+                    isNewHigh: finalScore > targetScore
+                });
+            } else {
+                popupController.showRetryPopup({
+                    score: finalScore,
+                    targetScore
+                });
+            }
+        }, 900);
     }
 });

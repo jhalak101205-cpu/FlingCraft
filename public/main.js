@@ -2,7 +2,7 @@
 // It uses the shared game systems, but loads Level 1 tower layout.
 import createLevel1 from "./levels/leve1.js";
 import { initLevelCompletePopup } from "./logic/popup.js";
-import { addScore, resetScore, saveScoreToDatabase } from "./logic/score.js";
+import { addScore, getScore, getTargetScore, resetScore, saveScoreToDatabase, updateScoreUI } from "./logic/score.js";
 
 
 // 1) Pull in only the Matter.js modules we need
@@ -173,67 +173,119 @@ const popupController = initLevelCompletePopup({
 });
 
 // 14.5) SCORE SYSTEM SETUP
+const LEVEL_NUMBER = 1;
 resetScore();
+const targetScore = getTargetScore(LEVEL_NUMBER);
+updateScoreUI(LEVEL_NUMBER);
 
-// We use a "Set" to keep track of blocks that already fell so we don't count them twice!
-let blocksThatFell = new Set();
+// Record initial settled positions of blocks so we only score player-caused damage
+const initialBlockY = new Map();
+setTimeout(() => {
+  for (const block of towerBlocks) {
+    initialBlockY.set(block.id, block.position.y);
+  }
+}, 800);
+
+let blocksHit = new Set();
+let blocksTipped = new Set();
+let blocksFallen = new Set();
+let launchTime = 0;
+
+// Award impact points when the bird or fast-moving debris hits tower blocks
+Events.on(engine, "collisionStart", function (event) {
+  if (!birdWasLaunched || popupShown) return;
+  for (const pair of event.pairs) {
+    const { bodyA, bodyB } = pair;
+    for (const block of towerBlocks) {
+      if (bodyA === block || bodyB === block) {
+        const other = bodyA === block ? bodyB : bodyA;
+        const impactSpeed = Math.max(block.speed || 0, other.speed || 0);
+        if (!blocksHit.has(block.id) && (other === bird || impactSpeed > 1.8)) {
+          blocksHit.add(block.id);
+          addScore(25); // 25 pts for direct/chain impact
+        }
+      }
+    }
+  }
+});
 
 // 15) GAME WIN/LOSE CONDITIONS
-// This logic runs every single "frame" to check what is happening in the game.
-
-let popupShown = false; // Prevents the popup from showing multiple times
+let popupShown = false;
 
 Events.on(engine, "afterUpdate", function () {
-
-    // Condition A: If the player hasn't shot yet, or the popup is already visible, do nothing.
     if (!birdWasLaunched || popupShown) {
         return;
     }
 
-    // --- STEP 1: Check if blocks are falling ---
-    let fallenBlocksCount = 0;
-    
-    for (let block of towerBlocks) {
-        // We consider a block "fallen" if its Y position is near column bottom
-        if (block.position.y > window.innerHeight - 120) {
-            fallenBlocksCount++;
+    if (!launchTime) {
+        launchTime = Date.now();
+    }
 
-            // NEW FEATURE: Only add points if we haven't counted this block yet!
-            if (!blocksThatFell.has(block.id)) {
-                blocksThatFell.add(block.id);
-                addScore(10); // Gain 10 points for every block you knock down!
+    // --- STEP 1: Evaluate block displacement, tipping, and falling ---
+    let fallenBlocksCount = 0;
+
+    for (const block of towerBlocks) {
+        const startY = initialBlockY.get(block.id) ?? block.position.y;
+        const droppedDistance = block.position.y - startY;
+        const angle = Math.abs(block.angle);
+        const isOnGround = block.position.y > window.innerHeight - 135;
+
+        // Tipped or significantly displaced block: +35 pts
+        if (!blocksTipped.has(block.id) && (angle > 0.35 || droppedDistance > 25)) {
+            blocksTipped.add(block.id);
+            addScore(35);
+        }
+
+        // Completely knocked down / fallen block: +50 pts
+        if (isOnGround || angle > 0.75 || droppedDistance > 55) {
+            fallenBlocksCount++;
+            if (!blocksFallen.has(block.id)) {
+                blocksFallen.add(block.id);
+                addScore(50);
             }
         }
     }
 
-    // Almost all blocks fell down = the tower collapsed!
-    const towerCollapsed = fallenBlocksCount >= towerBlocks.length - 2;
+    // Majority of blocks knocked down = full stronghold collapse!
+    const towerCollapsed = fallenBlocksCount >= Math.ceil(towerBlocks.length * 0.65);
 
-    // --- STEP 2: Check if the bird has stopped moving ---
-    const birdIsStill = bird.speed < 0.2;
+    // --- STEP 2: Check if physics have settled or bird went off-screen ---
+    const birdOffScreen =
+        bird.position.x > window.innerWidth + 100 ||
+        bird.position.x < -100 ||
+        bird.position.y > window.innerHeight + 100;
 
-    // --- STEP 3: Decide which popup to show ---
+    const allBlocksSettled = towerBlocks.every(b => b.speed < 0.25);
+    const birdSettled = (bird.speed < 0.22 && allBlocksSettled) || birdOffScreen;
+    const timedOut = Date.now() - launchTime > 6500;
 
-    // CASE 1: VICTORY! The tower collapsed.
-    if (towerCollapsed) {
-        popupShown = true; 
-        
-        // WIN BONUS: Give the player 500 extra points for total destruction!
-        addScore(500);
-        saveScoreToDatabase(1); // Record Level 1 completion!
-
-        setTimeout(function () {
-            popupController.showWinPopup();
-        }, 1000);
-        return;
-    }
-
-    // CASE 2: The bird stopped but the tower is standing (Treat as completion now!)
-    if (birdIsStill && !towerCollapsed) {
+    // --- STEP 3: Decide outcome once collapsed or settled ---
+    if (towerCollapsed || (birdSettled && Date.now() - launchTime > 1200) || timedOut) {
         popupShown = true;
-        saveScoreToDatabase(1); // Save current score to database
+
+        // Award collapse bonus if the stronghold was toppled
+        if (towerCollapsed) {
+            addScore(350);
+        }
+
+        const finalScore = getScore();
+        const passed = finalScore >= targetScore && fallenBlocksCount >= 3;
+
+        saveScoreToDatabase(LEVEL_NUMBER, passed);
+
         setTimeout(function () {
-            popupController.showWinPopup(); // Show completion popup with next level option
-        }, 1000);
+            if (passed) {
+                popupController.showWinPopup({
+                    score: finalScore,
+                    targetScore,
+                    isNewHigh: finalScore > targetScore
+                });
+            } else {
+                popupController.showRetryPopup({
+                    score: finalScore,
+                    targetScore
+                });
+            }
+        }, 900);
     }
 });

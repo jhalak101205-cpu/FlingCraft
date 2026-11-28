@@ -51,36 +51,43 @@ export function initLevelCompletePopup(options = {}) {
   // These are the methods main.js will call.
 
   /**
-   * showWinPopup: Run this when the player destroys the tower!
+   * showWinPopup: Run this when the player beats the target / high score!
    */
-  function showWinPopup() {
-    // 1. Update text to sound like a victory
-    kickerBox.textContent = "Victory";
+  function showWinPopup(details = {}) {
+    const { score, targetScore, isNewHigh } = details;
+    kickerBox.textContent = isNewHigh ? "New High Score!" : "Victory";
     titleBox.textContent = "LEVEL COMPLETE";
-    subtitleBox.textContent = "Perfect shot! You've cleared the stronghold!";
+    if (score !== undefined && targetScore !== undefined) {
+      subtitleBox.textContent = `Awesome shot! You scored ${score} pts (Target to beat: ${targetScore} pts) and unlocked the next level!`;
+    } else {
+      subtitleBox.textContent = "Perfect shot! You beat your target score and cleared the stronghold!";
+    }
     
-    // 2. Make sure BOTH buttons are visible
-    nextButton.style.display = "block";
-    restartButton.textContent = "RESTART"; // Normal button text
+    // Make sure BOTH buttons are visible
+    nextButton.style.display = "inline-block";
+    restartButton.textContent = "RESTART";
     
-    // 3. Show the whole thing
     showPopup();
   }
 
   /**
-   * showRetryPopup: Run this when the bird stops but the tower is still standing.
+   * showRetryPopup: Run this when the player didn't beat the required target / high score.
    */
-  function showRetryPopup() {
-    // 1. Update text to suggest another try
-    kickerBox.textContent = "Try Again";
-    titleBox.textContent = "LEVEL FAILED";
-    subtitleBox.textContent = "The tower is still standing! Give it another shot.";
+  function showRetryPopup(details = {}) {
+    const { score, targetScore } = details;
+    kickerBox.textContent = "Challenge Failed";
+    titleBox.textContent = "TRY AGAIN";
+    if (score !== undefined && targetScore !== undefined) {
+      const needed = Math.max(1, targetScore - score);
+      subtitleBox.textContent = `You scored ${score} pts, but you need ${targetScore} pts to pass (${needed} more pts). Knock down more blocks!`;
+    } else {
+      subtitleBox.textContent = "You didn't beat the target high score yet! Give it another shot.";
+    }
     
-    // 2. HIDE the "Next Level" button because they didn't win yet!
+    // HIDE the "Next Level" button because they didn't pass the score requirement!
     nextButton.style.display = "none";
-    restartButton.textContent = "RETRY"; // Change text to RETRY for clarity
+    restartButton.textContent = "RETRY";
     
-    // 3. Show the whole thing
     showPopup();
   }
 
